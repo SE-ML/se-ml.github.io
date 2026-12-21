@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+<title>Separate Deterministic and Probabilistic Concerns · SE-ML</title>
+<meta name="description" content="Reduce unnecessary probabilistic complexity by keeping deterministic logic out of ML models.">
+<link rel="canonical" href="https://se-ml.github.io/practice/03-deterministic.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Software Engineering for Machine Learning">
+<meta property="og:title" content="Separate Deterministic and Probabilistic Concerns · SE-ML">
+<meta property="og:description" content="Reduce unnecessary probabilistic complexity by keeping deterministic logic out of ML models.">
+<meta property="og:url" content="https://se-ml.github.io/practice/03-deterministic.html">
+<meta property="og:image" content="https://se-ml.github.io/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light">
+<script>document.documentElement.classList.add('js');try{if(sessionStorage.getItem('seml-rise'))document.documentElement.classList.add('risen');else sessionStorage.setItem('seml-rise','1')}catch(_){}try{var t=JSON.parse(localStorage.getItem('seml-read')||'{}');if(t.size)document.documentElement.style.setProperty('--rs',t.size);if(t.font)document.documentElement.dataset.font=t.font}catch(_){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Space+Grotesk:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="entry-pg">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="../index.html" aria-label="SE4ML home"><span class="wm" aria-hidden="true">se<span class="r">4</span><span class="m">ml</span></span></a>
+  <nav class="nav" aria-label="Main"><a href="../practices.html" aria-current="page">Engineering practices</a><a href="../patterns.html">Agentic coding</a><a href="../writing.html">Articles</a><a href="../courses.html">Courses</a><a href="../publications.html">Publications</a><a href="../team.html">Team</a></nav>
+  <div class="aa"><button class="aab" type="button" aria-expanded="false" aria-controls="aap" aria-label="Text settings">Aa</button>
+    <div class="aap" id="aap" hidden><div class="r"><span>Text size</span><span class="rseg"><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button></span></div>
+    <div class="r"><span>Body font</span><span class="rseg"><button type="button" data-font="serif">Serif</button><button type="button" data-font="sans">Sans</button></span></div></div></div>
+</header>
+<main id="main">
+
+<div class="reader wrap">
+<article class="entry-page">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="../practices.html">Engineering practices</a> / <a href="../practices.html#coding">Coding</a></nav>
+  <h1 style="view-transition-name:p-03-deterministic">Separate Deterministic and Probabilistic Concerns</h1>
+  <p class="facts">Alex Serban, Koen van der Blom, Joost Visser</p>
+  <p class="facts pfacts"><a class="step" href="03-security.html" aria-label="Previous practice: Assure Application Security" title="Assure Application Security">←</a><span class="pos">30 / 57</span><a class="step" href="04-auto_model_packaging.html" aria-label="Next practice: Automate Model Deployment" title="Automate Model Deployment">→</a><span class="dot" aria-hidden="true">·</span><a class="fl" href="../practices.html#coding">Coding</a><span class="dot" aria-hidden="true">·</span><a class="diff-link" href="../ranking.html" title="How the ranking works">Difficulty: <span class="diff" data-d="not ranked"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>not ranked</span></a></p>
+  <div class="intent key"><h2 class="lab">Intent</h2><p>Reduce unnecessary probabilistic complexity by keeping deterministic logic out of ML models.</p></div>
+  <div class="read"><h2 id="motivation">Motivation</h2>Machine learning models introduce stochasticity, opacity, and latency. Applying them to problems that can be solved deterministically produces systems that are harder to test, debug, audit, and explain, without any benefit in quality.<h2 id="applicability">Applicability</h2>This principle applies to any system where ML components are designed or selected, and is especially important when integrating LLMs or generative models into larger applications.<h2 id="description">Description</h2><p>Not every problem in an ML system requires a machine learning solution. Using an ML model where a deterministic function would suffice adds cost, fragility, and opacity without benefit.</p>
+<h3>Apply ML Only Where It Is Warranted</h3>
+<p>ML is appropriate when the task requires pattern recognition, generalisation from examples, or handling genuine uncertainty in the input.
+Use deterministic code, such as rules, formulas, look-up tables, and constraint solvers, when:</p>
+<ul>
+<li>the output can be computed exactly from the input by a known procedure,</li>
+<li>correctness can be fully specified and tested without training data,</li>
+<li>the relationship between input and output does not change based on context or distribution.</li>
+</ul>
+<p>Concrete examples of logic that should remain deterministic: input validation, currency conversion, date arithmetic, business rule enforcement, configuration-driven routing.</p>
+<h3>Architect Clean Boundaries</h3>
+<p>In systems that combine ML and deterministic logic, keep the two separated with explicit interfaces:</p>
+<ul>
+<li>pre-processing and post-processing pipelines that transform data should be deterministic and unit-tested independently of the model,</li>
+<li>the model’s role should be limited to the inference step, producing a score, label, or generation, rather than orchestrating control flow,</li>
+<li>downstream decisions that consume model output (e.g. thresholding, aggregation, business logic) should be implemented as deterministic code with explicit parameters, not embedded in the model.</li>
+</ul>
+<p>This separation makes each component independently testable and replaceable, reduces inference cost by avoiding unnecessary model calls, and makes the system’s behaviour easier to explain and audit.</p>
+<h3>Validate the Choice at Design Time</h3>
+<p>When selecting an ML model for a new capability, explicitly ask: “Could this requirement be met with a deterministic implementation?” If yes, prefer the deterministic approach. If ML is chosen, document the justification.</p><h2 id="related">Related practices</h2><ul class="rel"><li><a href="04-guardrails.html"><span class="c">Deployment</span><span class="t">Apply Layered Guardrails to ML System Behaviour</span><span class="arr" aria-hidden="true">→</span></a></li><li><a href="04-verification-layer.html"><span class="c">Deployment</span><span class="t">Use an Independent Verification Layer for ML Outputs</span><span class="arr" aria-hidden="true">→</span></a></li><li><a href="03-cont-int.html"><span class="c">Coding</span><span class="t">Use Continuous Integration</span><span class="arr" aria-hidden="true">→</span></a></li><li><a href="02-efficient-models.html"><span class="c">Training</span><span class="t">Use the Most Efficient Models and Optimise for Inference</span><span class="arr" aria-hidden="true">→</span></a></li><li><a href="06-inference-cost.html"><span class="c">Governance</span><span class="t">Track and Govern AI Inference Costs</span><span class="arr" aria-hidden="true">→</span></a></li></ul><h2 id="read-more">Read more</h2><ul>
+<li>
+<a href="https://doi.org/10.1145/3533378" rel="noopener">Machine Learning Operations: A Mapping Study</a>
+</li>
+</ul>
+<br><br>
+<br><br></div>
+  <nav class="pn" aria-label="Previous and next practice"><a class="p" href="03-security.html"><span>Previous</span>Assure Application Security</a><a class="n" href="04-auto_model_packaging.html"><span>Next</span>Automate Model Deployment</a></nav>
+  <section class="more-list" aria-labelledby="sib-h"><h2 id="sib-h">Coding practices <span>5 of 5</span></h2><ol class="sib"><li><a href="03-regr_test.html"><span class="n">26</span>Run Automated Regression Tests</a></li><li><a href="03-cont-int.html"><span class="n">27</span>Use Continuous Integration</a></li><li><a href="03-use_static_analysis.html"><span class="n">28</span>Use Static Analysis to Check Code Quality</a></li><li><a href="03-security.html"><span class="n">29</span>Assure Application Security</a></li><li aria-current="page"><a href="03-deterministic.html"><span class="n">30</span>Separate Deterministic and Probabilistic Concerns</a></li></ol></section>
+</article>
+</div>
+<nav class="crail" aria-label="Contents"><ol><li><a href="#motivation">Motivation</a></li><li><a href="#applicability">Applicability</a></li><li><a href="#description">Description</a></li><li><a href="#related">Related practices</a></li><li><a href="#read-more">Read more</a></li></ol></nav>
+</main>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="f-id">
+      <a class="f-brand" href="../index.html"><span>Software Engineering for Machine Learning</span></a>
+      <p><a href="https://www.universiteitleiden.nl/en/science/computer-science" rel="noopener">Leiden Institute of Advanced Computer Science (LIACS),</a> The Netherlands</p>
+    </div>
+    <nav class="f-col" aria-label="Explore"><h2>Explore</h2><ul><li><a href="../practices.html">Engineering practices</a></li><li><a href="../patterns.html">Agentic coding</a></li><li><a href="../writing.html">Articles</a></li><li><a href="../courses.html">Courses</a></li><li><a href="../publications.html">Publications</a></li><li><a href="../team.html">Team</a></li></ul></nav>
+    <nav class="f-col" aria-label="Data and reports"><h2>Data and reports</h2><ul><li><a href="../adoption.html">Adoption atlas</a></li><li><a href="../ranking.html">Ranking</a></li><li><a href="../effects.html">Effects</a></li><li><a href="../eu.html">EU guidelines</a></li><li><a href="../report2020.html">2020 report</a></li><li><a href="../automl-report2020.html">2020 AutoML report</a></li></ul></nav>
+  </div>
+</footer>
+</body>
+</html>

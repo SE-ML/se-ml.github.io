@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+<title>Insights into Recent MLOps practices · SE-ML</title>
+<meta name="description" content="A systematic analysis of 23 articles on MLOps practices -- covering challenges in automation and tooling, model maintenance and artifact versioning, Responsible AI integration, and underexplored areas like scale, cost management, and foundation model operations.">
+<link rel="canonical" href="https://se-ml.github.io/writing/2025-mlops.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Software Engineering for Machine Learning">
+<meta property="og:title" content="Insights into Recent MLOps practices · SE-ML">
+<meta property="og:description" content="A systematic analysis of 23 articles on MLOps practices -- covering challenges in automation and tooling, model maintenance and artifact versioning, Responsible AI integration, and underexplored areas like scale, cost management, and foundation model operations.">
+<meta property="og:url" content="https://se-ml.github.io/writing/2025-mlops.html">
+<meta property="og:image" content="https://se-ml.github.io/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light">
+<script>document.documentElement.classList.add('js');try{if(sessionStorage.getItem('seml-rise'))document.documentElement.classList.add('risen');else sessionStorage.setItem('seml-rise','1')}catch(_){}try{var t=JSON.parse(localStorage.getItem('seml-read')||'{}');if(t.size)document.documentElement.style.setProperty('--rs',t.size);if(t.font)document.documentElement.dataset.font=t.font}catch(_){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Space+Grotesk:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="reader-pg">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="../index.html" aria-label="SE4ML home"><span class="wm" aria-hidden="true">se<span class="r">4</span><span class="m">ml</span></span></a>
+  <nav class="nav" aria-label="Main"><a href="../practices.html">Engineering practices</a><a href="../patterns.html">Agentic coding</a><a href="../writing.html" aria-current="page">Articles</a><a href="../courses.html">Courses</a><a href="../publications.html">Publications</a><a href="../team.html">Team</a></nav>
+  <div class="aa"><button class="aab" type="button" aria-expanded="false" aria-controls="aap" aria-label="Text settings">Aa</button>
+    <div class="aap" id="aap" hidden><div class="r"><span>Text size</span><span class="rseg"><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button></span></div>
+    <div class="r"><span>Body font</span><span class="rseg"><button type="button" data-font="serif">Serif</button><button type="button" data-font="sans">Sans</button></span></div></div></div>
+</header>
+<main id="main">
+
+<div class="reader wrap article">
+  <div class="a-cover"><svg class="cover" viewBox="-110 22 540 132" role="img" aria-label="Cover figure: 23 articles for Insights into Recent MLOps practices"><rect x="-200" y="0" width="720" height="180" class="cv-bg"/><ellipse cx="160" cy="80" rx="118" ry="44" fill="none" stroke="var(--ink)" stroke-width="1" stroke-dasharray="2 4"/><circle cx="278.0" cy="80.0" r="4" fill="var(--accent)"/><circle cx="273.6" cy="91.9" r="4" fill="var(--ink)"/><circle cx="260.8" cy="102.9" r="4" fill="var(--ink)"/><circle cx="240.5" cy="112.2" r="4" fill="var(--ink)"/><circle cx="214.3" cy="119.1" r="4" fill="var(--ink)"/><circle cx="184.0" cy="123.1" r="4" fill="var(--ink)"/><circle cx="151.9" cy="123.9" r="4" fill="var(--ink)"/><circle cx="120.5" cy="121.5" r="4" fill="var(--ink)"/><circle cx="92.0" cy="115.9" r="4" fill="var(--ink)"/><circle cx="68.5" cy="107.8" r="4" fill="var(--ink)"/><circle cx="51.8" cy="97.5" r="4" fill="var(--ink)"/><circle cx="43.1" cy="86.0" r="4" fill="var(--ink)"/><circle cx="43.1" cy="74.0" r="4" fill="var(--ink)"/><circle cx="51.8" cy="62.5" r="4" fill="var(--ink)"/><circle cx="68.5" cy="52.2" r="4" fill="var(--ink)"/><circle cx="92.0" cy="44.1" r="4" fill="var(--ink)"/><circle cx="120.5" cy="38.5" r="4" fill="var(--ink)"/><circle cx="151.9" cy="36.1" r="4" fill="var(--ink)"/><circle cx="184.0" cy="36.9" r="4" fill="var(--ink)"/><circle cx="214.3" cy="40.9" r="4" fill="var(--ink)"/><circle cx="240.5" cy="47.8" r="4" fill="var(--ink)"/><circle cx="260.8" cy="57.1" r="4" fill="var(--ink)"/><circle cx="273.6" cy="68.1" r="4" fill="var(--ink)"/><text x="416" y="36" text-anchor="end" class="cv-t">PART 3 / 5</text><rect x="373" y="42" width="7" height="2" fill="var(--muted)"/><rect x="382" y="42" width="7" height="2" fill="var(--muted)"/><rect x="391" y="42" width="7" height="2" fill="var(--accent)"/><rect x="400" y="42" width="7" height="2" fill="var(--muted)"/><rect x="409" y="42" width="7" height="2" fill="var(--muted)"/></svg></div>
+  <article>
+    <div class="blk head-blk">
+      <header class="a-h">
+        <h1>Insights into Recent MLOps practices</h1>
+        <p class="facts">September 1, 2025 •
+      Alex Serban · 6 min read</p>
+        <nav class="sstrip" aria-label="Series: ML engineering in recent years">
+  <p class="sstrip-h">This article is part 3 of 5 in the series <a href="../writing.html#s-recent-years">ML engineering in recent years</a>.</p>
+  <ol><li><a href="2025-five-y.html"><span class="pl">Part 1</span><span class="t">Machine Learning Engineering Practices in Recent Years: Trends and Challenges</span></a></li><li><a href="2025-five-y-p2.html"><span class="pl">Part 2</span><span class="t">Insights into Recent Engineering Practices for Machine Learning</span></a></li><li><a href="2025-mlops.html" aria-current="page"><span class="pl">Part 3</span><span class="t">Insights into Recent MLOps practices</span></a></li><li><a href="2025-agentic.html"><span class="pl">Part 4</span><span class="t">Engineering LLM-Based Agentic Systems</span></a></li><li><a href="2025-quality.html"><span class="pl">Part 5</span><span class="t">Quality Attributes for ML-Enabled Systems: A Research Synthesis</span></a></li></ol>
+</nav>
+      </header>
+    </div>
+    <div class="read prose"><p>Part of our ongoing exploration into the <a href="../writing/2025-five-y.html">latest trends in ML engineering best practices</a> we identified five key areas that define the current landscape.
+This article delves into the second area: MLOps practices, and marks the third part in a <a href="../writing/2025-five-y.html">series dedicated to examining recent advancements in ML engineering</a>, highlighting emerging challenges, and discussing under-represented topics.</p>
+<p>Our systematic analysis of approximately 23 articles reveals that while significant progress has been made in understanding MLOps challenges and adoption patterns, as well as in refining existing practices, there has been a relative scarcity of entirely novel practices.
+We discuss these findings and assess how they extend, complement, or challenge the existing <a href="../practices.html">catalogue of practices</a>.</p>
+<h2 id="challenges-and-potential-solutions">Challenges and potential solutions: </h2>
+<p>First, a substantial body of research investigates the challenges, perception, and adoption of MLOps, consistently highlighting gaps in automation, tooling, and quality assurance within ML pipelines [32, 37, 40, 48, 50, 52, 76, 79, 89, 91, 94, 104, 108].
+While many of these studies identify issues without developing practices, several promising developments can be translated into actionable practices. </p>
+<p>For example, [32, 79] emphasize the importance of defining and adopting a concrete model management strategy, including robust tracking and maintaining lineage and provenance for ML models, ensuring that models are properly identified, named, and labeled.</p>
+<p>Furthermore, [7, 32] advocate for establishing continuous data monitoring and validation practices.
+This is an important, yet often overlooked, topic, as typical MLOps practices tend to prioritize monitoring models in production but frequently neglect data monitoring.</p>
+<p>Separately, [108] investigate the behavior of models in production, demonstrating that their performance often cannot be predicted from training data alone.
+Consequently, they advocate the development of advanced debugging tools for operational environments.
+These tools could potentially provide a high degree of observability across every part of the ML pipeline, incorporating elements such as telemetry, logs, traces, dashboards, and explainability &amp; trust metrics.
+Such comprehensive insights can empower engineers to diagnose model issues effectively and facilitate better alignment between technical teams and non-technical stakeholders.</p>
+<p>Additionally, [76] address the challenges of scaling ML operations, particularly for smaller organizations.
+They recommend developing a detailed scaling plan that encompasses not only financial considerations and resource allocation but also a thorough assessment of associated risks and their mitigation strategies.</p>
+<p>While their operationalization is not entirely clear, these challenges and their potential solutions represent promising extensions to the <a href="../practices.html">existing catalogue of practices</a>, addressing gaps in model management, data monitoring, and the operationalization of debugging tools.</p>
+<h2 id="maintenance-artifact-versioning">Maintenance &amp; Artifact versioning</h2>
+<p>A second area identified concerns model maintenance and the versioning and tracing of ML artifacts.
+This includes strategies for managing the lifecycle of data and models, and their associated components.</p>
+<p>For example, [26] propose a technique that enables the reuse of previously trained models for similar data distributions, thereby reducing the need for unnecessary retraining and saving computational resources.</p>
+<p>Furthermore, [16] explore how model management can be integrated with datasets and code within larger organizational environments.
+They introduce the concept of Model lake, an approach analogous to data lakes, where all relevant model artifacts, including versions, metadata, associated data, and code, are centrally stored and managed.
+This facilitates comprehensive tracking and accessibility.</p>
+<p>Separately, [104] investigate the impact of various model export formats on interoperability and deployment.
+Their findings suggest that adopting ONNX (Open Neural Network Exchange) as a standard practice can improve the portability and deployment efficiency of machine learning models across different frameworks and hardware.</p>
+<p>Complementing these conceptual approaches, specific tools are being developed to further improve model management.
+For example, [71] introduce git-theta, a Git-like version control system specifically designed for models.
+This system tracks changes at the level of model parameters, enabling communication-efficient checkpointing and providing the ability to track the evolution of weight matrices over time.</p>
+<p>Similarly, [68] propose Mgit, a system focused on versioning models by recording provenance and lineage information across different iterations.
+Mgit also incorporates optimizations for efficient model storage, and proves particularly valuable for tracing model provenance in complex scenarios, such as fine-tuning foundational models developed by external entities.</p>
+<p>Together with the model management strategies identified by [32, 79], these developments suggest the emergence of a novel practice for artifact management that can improve the <a href="https://se-ml.github.io/">existing catalogue of practices</a>.</p>
+<h2 id="responsible-ai">Responsible AI</h2>
+<p>Third, the growing emphasis on Responsible AI (RAI), <a href="../writing/2025-five-y-p2.html">highlighted in the second article as well</a>, impacts MLOps practices, with researchers and practitioners proposing concrete methods for operationalizing RAI principles.</p>
+<p>Specifically, [72] explore various design patterns for responsible MLOps pipelines. These include developing an ethical monitoring system and an ethics patcher, integrating AI ethics auto-testing directly into the pipeline, while [94] advocate for advancing the technological stack towards using zero-trust AI architectures or implementing sophisticated data leakage prevention solutions.</p>
+<p>These developments represent an expansion of MLOps scope beyond more traditional performance and reliability concerns, introducing the RAI dimensions that the <a href="../practices.html">current practice catalogue</a> does not integrate systematically into operational practices.</p>
+<h2 id="tooling">Tooling</h2>
+<p>Last, comprehensive tooling ecosystems are a fundamental pillar for MLOps implementation.
+While recommending specific tools without organizational context can be challenging due to varying requirements and constraints, [79] provide a comprehensive mapping of end-to-end MLOps tools that can guide practitioners in making informed decisions about their technology stack (an illustration of this mapping is provided in the image above).</p>
+<h2 id="what-is-missing">What is missing?</h2>
+<p>While the current focus in MLOps research and practice remains predominantly on understanding fundamental challenges and adoption patterns, several areas continue to be underexplored, particularly as the field evolves toward more complex and large-scale systems.</p>
+<h3>Scale Challenges in Modern AI Systems</h3>
+<p>First, there is a notable gap in addressing the operational challenges posed by large-scale model inference, particularly for LLMs, Multimodal LLMs, and other foundation models. These systems present computational, memory, and latency requirements that more traditional practices were not designed to handle. Issues such as efficient model serving at scale, dynamic resource allocation for variable workloads, cost optimization for inference-heavy applications, and managing the complexity of distributed inference across multiple GPUs or cloud regions remain largely unaddressed in the analyzed literature.</p>
+<h3>Intersection of Scale and Responsible AI</h3>
+<p>Second, the intersection of scale and RAI presents complex challenges that are inadequately covered in existing research. Operationalizing AI systems that serve millions of users introduces unique ethical and fairness considerations that go beyond traditional bias detection and mitigation strategies (e.g., multi-linguistic contexts, cultural differences, etc.).
+When models interact with diverse global user bases, biases can manifest in varied and context-dependent ways, requiring sophisticated monitoring and intervention mechanisms.
+</p>
+<h3>Cost management</h3>
+<p>Third, the financial implications of operating large-scale AI systems present a challenge that remains underexplored.
+The cost structure of modern AI systems, particularly LLMs and foundation models, differs from other ML applications, with inference costs often exceeding training expenses.</p>
+<p>Organizations face challenges in predicting and controlling costs when deploying models that require thousands of GPU hours for inference, especially with variable user loads.
+The complexity is amplified by the need to balance cost optimization with performance – where techniques like model quantization or pruning can reduce costs but may compromise performance for some user groups.</p>
+<p>Additionally, the lack of standardized cost monitoring frameworks designed for foundation model deployments leaves organizations without adequate tools to manage AI infrastructure expenses effectively.</p>
+<h2 id="conclusions">Conclusions</h2>
+<p>Our analysis of recent literature reveals a field in transition, characterized more by refinement and extension of existing practices than by fundamentally novel approaches.
+This reflects the natural maturation of MLOps as a discipline.</p>
+<p>The identified developments – e.g., improved model management strategies and artifact versioning systems, or the integration of Responsible AI principles – represent meaningful extensions to the <a href="../practices.html">existing catalogue</a> of practices.</p>
+<p>However, our analysis highlights significant blind spots that current research has yet to address. The operational challenges of large-scale AI systems – particularly LLMs and foundation models – expose interesting areas for future exploration.
+Issues of scale, cost management, and the intersection of RAI with global deployment represent areas where both research and practice lag behind.
+</p>
+<h2 id="notes">Notes</h2>
+<p>The reference notation is based on the references available <a href="../writing/2025-five-y.html">in this article</a>.</p></div>
+    <nav class="pn series-pn" aria-label="Previous and next part"><a class="p" href="2025-five-y-p2.html"><span>Part 2 · previous</span>Insights into Recent Engineering Practices for Machine Learning</a><a class="n" href="2025-agentic.html"><span>Part 4 · next</span>Engineering LLM-Based Agentic Systems</a></nav>
+  </article>
+</div>
+<nav class="crail" aria-label="Contents"><ol><li><a href="#challenges-and-potential-solutions">Challenges and potential solutions:</a></li><li><a href="#maintenance-artifact-versioning">Maintenance &amp; Artifact versioning</a></li><li><a href="#responsible-ai">Responsible AI</a></li><li><a href="#tooling">Tooling</a></li><li><a href="#what-is-missing">What is missing?</a></li><li><a href="#conclusions">Conclusions</a></li><li><a href="#notes">Notes</a></li></ol></nav>
+</main>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="f-id">
+      <a class="f-brand" href="../index.html"><span>Software Engineering for Machine Learning</span></a>
+      <p><a href="https://www.universiteitleiden.nl/en/science/computer-science" rel="noopener">Leiden Institute of Advanced Computer Science (LIACS),</a> The Netherlands</p>
+    </div>
+    <nav class="f-col" aria-label="Explore"><h2>Explore</h2><ul><li><a href="../practices.html">Engineering practices</a></li><li><a href="../patterns.html">Agentic coding</a></li><li><a href="../writing.html">Articles</a></li><li><a href="../courses.html">Courses</a></li><li><a href="../publications.html">Publications</a></li><li><a href="../team.html">Team</a></li></ul></nav>
+    <nav class="f-col" aria-label="Data and reports"><h2>Data and reports</h2><ul><li><a href="../adoption.html">Adoption atlas</a></li><li><a href="../ranking.html">Ranking</a></li><li><a href="../effects.html">Effects</a></li><li><a href="../eu.html">EU guidelines</a></li><li><a href="../report2020.html">2020 report</a></li><li><a href="../automl-report2020.html">2020 AutoML report</a></li></ul></nav>
+  </div>
+</footer>
+</body>
+</html>

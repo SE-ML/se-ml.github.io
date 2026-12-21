@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+<title>Produce Explainability Artifacts as First-Class Training Outputs · SE-ML</title>
+<meta name="description" content="Make model behavior systematically understandable to developers, auditors, and stakeholders by generating explanation artifacts as a standard part of every training run.">
+<link rel="canonical" href="https://se-ml.github.io/practice/02-explainability-artifacts.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Software Engineering for Machine Learning">
+<meta property="og:title" content="Produce Explainability Artifacts as First-Class Training Outputs · SE-ML">
+<meta property="og:description" content="Make model behavior systematically understandable to developers, auditors, and stakeholders by generating explanation artifacts as a standard part of every training run.">
+<meta property="og:url" content="https://se-ml.github.io/practice/02-explainability-artifacts.html">
+<meta property="og:image" content="https://se-ml.github.io/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light">
+<script>document.documentElement.classList.add('js');try{if(sessionStorage.getItem('seml-rise'))document.documentElement.classList.add('risen');else sessionStorage.setItem('seml-rise','1')}catch(_){}try{var t=JSON.parse(localStorage.getItem('seml-read')||'{}');if(t.size)document.documentElement.style.setProperty('--rs',t.size);if(t.font)document.documentElement.dataset.font=t.font}catch(_){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Space+Grotesk:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="entry-pg">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="../index.html" aria-label="SE4ML home"><span class="wm" aria-hidden="true">se<span class="r">4</span><span class="m">ml</span></span></a>
+  <nav class="nav" aria-label="Main"><a href="../practices.html" aria-current="page">Engineering practices</a><a href="../patterns.html">Agentic coding</a><a href="../writing.html">Articles</a><a href="../courses.html">Courses</a><a href="../publications.html">Publications</a><a href="../team.html">Team</a></nav>
+  <div class="aa"><button class="aab" type="button" aria-expanded="false" aria-controls="aap" aria-label="Text settings">Aa</button>
+    <div class="aap" id="aap" hidden><div class="r"><span>Text size</span><span class="rseg"><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button></span></div>
+    <div class="r"><span>Body font</span><span class="rseg"><button type="button" data-font="serif">Serif</button><button type="button" data-font="sans">Sans</button></span></div></div></div>
+</header>
+<main id="main">
+
+<div class="reader wrap">
+<article class="entry-page">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="../practices.html">Engineering practices</a> / <a href="../practices.html#training">Training</a></nav>
+  <h1 style="view-transition-name:p-02-explainability-artifacts">Produce Explainability Artifacts as First-Class Training Outputs</h1>
+  <p class="facts">Alex Serban, Koen van der Blom, Joost Visser</p>
+  <p class="facts pfacts"><a class="step" href="02-efficient-models.html" aria-label="Previous practice: Use the Most Efficient Models and Optimise for Inference" title="Use the Most Efficient Models and Optimise for Inference">←</a><span class="pos">25 / 57</span><a class="step" href="03-regr_test.html" aria-label="Next practice: Run Automated Regression Tests" title="Run Automated Regression Tests">→</a><span class="dot" aria-hidden="true">·</span><a class="fl" href="../practices.html#training">Training</a><span class="dot" aria-hidden="true">·</span><a class="diff-link" href="../ranking.html" title="How the ranking works">Difficulty: <span class="diff" data-d="not ranked"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>not ranked</span></a></p>
+  <div class="intent key"><h2 class="lab">Intent</h2><p>Make model behavior systematically understandable to developers, auditors, and stakeholders by generating explanation artifacts as a standard part of every training run.</p></div>
+  <div class="read"><h2 id="motivation">Motivation</h2>Explainability is often treated as a post-hoc concern, added after a model is built when needed. This makes it fragile, inconsistent, and disconnected from model evolution. Generating explanation artifacts during training ensures that every model version is accompanied by structured evidence of its behavior, supporting debugging, auditing, fairness assessment, and stakeholder communication.<h2 id="applicability">Applicability</h2>Applicable to any ML application where model behavior needs to be understood, justified, or audited, particularly in high-stakes domains or any system subject to regulation.<h2 id="description">Description</h2><p>Choosing an interpretable model (see <a href="../practice/02-interpretable.html">employ interpretable models</a>) addresses explainability at the architecture level.
+But even when interpretable models are not feasible, or when a black-box model is warranted by performance requirements, explanation artifacts can be systematically generated and versioned alongside model weights and metrics.</p>
+<p>The goal is <em>explainability-by-design</em>: treating explanation outputs as a required, versioned artifact of the training pipeline rather than an optional inspection step.</p>
+<h3>Generate Standard Explanation Artifacts at Training Time</h3>
+<p>After each training run, produce and store the following as versioned outputs alongside the model:</p>
+<ul>
+<li><strong>Global feature importance plots</strong>: summary charts (e.g. SHAP summary plots, permutation importance) showing which features drive predictions across the dataset,</li>
+<li><strong>Dependence plots</strong>: visualizations of how model output changes as a function of individual features, revealing non-linearities and interactions,</li>
+<li><strong>Per-segment analysis</strong>: feature importance breakdowns for key population subgroups, to surface differential behavior and support fairness assessment,</li>
+<li><strong>Example-based explanations</strong>: representative correctly and incorrectly predicted instances with their local explanations (e.g. LIME or SHAP waterfall plots).</li>
+</ul>
+<p>Store these alongside the model artifact so that every deployed version has an associated explanation snapshot.</p>
+<h3>Integrate Explanation Generation into the Training Pipeline</h3>
+<p>Explanation generation should be an automated step in the training pipeline, not a manual inspection task.
+Treat a training run that produces no explanation artifacts as incomplete, the same way a run that produces no evaluation metrics would be.</p>
+<h3>Use Explanations for Debugging and Review</h3>
+<p>Explanation artifacts are not only for external stakeholders; they are a primary debugging tool.
+When model quality drops, compare explanation artifacts across versions to identify which features changed in influence.
+Peer review of models (see <a href="../practice/02-peer_review_mdl.html">peer review</a>) should include review of explanation artifacts, not just performance metrics.</p>
+<h3>Version and Link Explanations to Model Releases</h3>
+<p>Explanation artifacts should be versioned together with the model and linked in the model registry (see <a href="../practice/02-data_version.html">versioning</a>).
+This ensures that when a model is rolled back or audited, the corresponding explanation snapshot is available without reconstruction.</p><h2 id="related">Related practices</h2><ul class="rel"><li><a href="02-interpretable.html"><span class="c">Training</span><span class="t">Employ Interpretable Models When Possible</span><span class="arr" aria-hidden="true">→</span></a></li><li><a href="06-explainable.html"><span class="c">Governance</span><span class="t">Explain Results and Decisions to Users</span><span class="arr" aria-hidden="true">→</span></a></li><li><a href="02-data_version.html"><span class="c">Training</span><span class="t">Use Versioning for Data, Model, Configurations and Training Scripts</span><span class="arr" aria-hidden="true">→</span></a></li><li><a href="02-measure_mdl_quality.html"><span class="c">Training</span><span class="t">Continuously Measure Model Quality and Performance</span><span class="arr" aria-hidden="true">→</span></a></li><li><a href="06-responsible_ml_ai.html"><span class="c">Governance</span><span class="t">Enforce Fairness and Privacy</span><span class="arr" aria-hidden="true">→</span></a></li></ul><h2 id="read-more">Read more</h2><ul>
+<li>
+<a href="https://ec.europa.eu/digital-single-market/en/news/ethics-guidelines-trustworthy-ai" rel="noopener">Ethics Guidelines for Trustworthy AI</a>
+</li>
+<li>
+<a href="https://doi.org/10.1109/ACCESS.2022.3144665" rel="noopener">A Methodology and Software Architecture to Support Explainability-by-Design</a>
+</li>
+</ul>
+<br><br>
+<br><br></div>
+  <nav class="pn" aria-label="Previous and next practice"><a class="p" href="02-efficient-models.html"><span>Previous</span>Use the Most Efficient Models and Optimise for Inference</a><a class="n" href="03-regr_test.html"><span>Next</span>Run Automated Regression Tests</a></nav>
+  <section class="more-list" aria-labelledby="sib-h"><h2 id="sib-h">Training practices <span>17 of 17</span></h2><ol class="sib"><li><a href="02-train_objective.html"><span class="n">9</span>Share a Clearly Defined Training Objective within the Team</a></li><li><a href="02-train_metric.html"><span class="n">10</span>Capture the Training Objective in a Metric that is Easy to Measure and Understand</a></li><li><a href="02-test_feature_extractor.html"><span class="n">11</span>Test all Feature Extraction Code</a></li><li><a href="02-doc_features.html"><span class="n">12</span>Assign an Owner to Each Feature and Document its Rationale</a></li><li><a href="02-archive_old_feature.html"><span class="n">13</span>Actively Remove or Archive Features That are Not Used</a></li><li><a href="02-interpretable.html"><span class="n">14</span>Employ Interpretable Models When Possible</a></li><li><a href="02-peer_review_mdl.html"><span class="n">15</span>Peer Review Training Scripts</a></li><li><a href="02-parallel_training.html"><span class="n">16</span>Enable Parallel Training Experiments</a></li><li><a href="02-auto_feat.html"><span class="n">17</span>Automate Feature Generation and Selection</a></li><li><a href="02-auto_hyperparams.html"><span class="n">18</span>Automate Hyper-Parameter Optimisation</a></li><li><a href="02-auto_nas.html"><span class="n">19</span>Automate Configuration of Algorithms or Model Structure</a></li><li><a href="02-measure_mdl_quality.html"><span class="n">20</span>Continuously Measure Model Quality and Performance</a></li><li><a href="02-subgroup_bias.html"><span class="n">21</span>Assess and Manage Subgroup Bias</a></li><li><a href="02-data_version.html"><span class="n">22</span>Use Versioning for Data, Model, Configurations and Training Scripts</a></li><li><a href="02-share_exp_status.html"><span class="n">23</span>Share Status and Outcomes of Experiments Within the Team</a></li><li><a href="02-efficient-models.html"><span class="n">24</span>Use the Most Efficient Models and Optimise for Inference</a></li><li aria-current="page"><a href="02-explainability-artifacts.html"><span class="n">25</span>Produce Explainability Artifacts as First-Class Training Outputs</a></li></ol></section>
+</article>
+</div>
+<nav class="crail" aria-label="Contents"><ol><li><a href="#motivation">Motivation</a></li><li><a href="#applicability">Applicability</a></li><li><a href="#description">Description</a></li><li><a href="#related">Related practices</a></li><li><a href="#read-more">Read more</a></li></ol></nav>
+</main>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="f-id">
+      <a class="f-brand" href="../index.html"><span>Software Engineering for Machine Learning</span></a>
+      <p><a href="https://www.universiteitleiden.nl/en/science/computer-science" rel="noopener">Leiden Institute of Advanced Computer Science (LIACS),</a> The Netherlands</p>
+    </div>
+    <nav class="f-col" aria-label="Explore"><h2>Explore</h2><ul><li><a href="../practices.html">Engineering practices</a></li><li><a href="../patterns.html">Agentic coding</a></li><li><a href="../writing.html">Articles</a></li><li><a href="../courses.html">Courses</a></li><li><a href="../publications.html">Publications</a></li><li><a href="../team.html">Team</a></li></ul></nav>
+    <nav class="f-col" aria-label="Data and reports"><h2>Data and reports</h2><ul><li><a href="../adoption.html">Adoption atlas</a></li><li><a href="../ranking.html">Ranking</a></li><li><a href="../effects.html">Effects</a></li><li><a href="../eu.html">EU guidelines</a></li><li><a href="../report2020.html">2020 report</a></li><li><a href="../automl-report2020.html">2020 AutoML report</a></li></ul></nav>
+  </div>
+</footer>
+</body>
+</html>

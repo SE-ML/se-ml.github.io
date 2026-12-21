@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+<title>Rollback &amp; Reversibility · SE-ML</title>
+<meta name="description" content="Build recovery into the workflow through checkpoints, isolated branches, worktrees, and other rollback targets before failures occur.">
+<link rel="canonical" href="https://se-ml.github.io/pattern/08-rollback-reversibility.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Software Engineering for Machine Learning">
+<meta property="og:title" content="Rollback &amp; Reversibility · SE-ML">
+<meta property="og:description" content="Build recovery into the workflow through checkpoints, isolated branches, worktrees, and other rollback targets before failures occur.">
+<meta property="og:url" content="https://se-ml.github.io/pattern/08-rollback-reversibility.html">
+<meta property="og:image" content="https://se-ml.github.io/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light">
+<script>document.documentElement.classList.add('js');try{if(sessionStorage.getItem('seml-rise'))document.documentElement.classList.add('risen');else sessionStorage.setItem('seml-rise','1')}catch(_){}try{var t=JSON.parse(localStorage.getItem('seml-read')||'{}');if(t.size)document.documentElement.style.setProperty('--rs',t.size);if(t.font)document.documentElement.dataset.font=t.font}catch(_){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Space+Grotesk:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="entry-pg">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="../index.html" aria-label="SE4ML home"><span class="wm" aria-hidden="true">se<span class="r">4</span><span class="m">ml</span></span></a>
+  <nav class="nav" aria-label="Main"><a href="../practices.html">Engineering practices</a><a href="../patterns.html" aria-current="page">Agentic coding</a><a href="../writing.html">Articles</a><a href="../courses.html">Courses</a><a href="../publications.html">Publications</a><a href="../team.html">Team</a></nav>
+  <div class="aa"><button class="aab" type="button" aria-expanded="false" aria-controls="aap" aria-label="Text settings">Aa</button>
+    <div class="aap" id="aap" hidden><div class="r"><span>Text size</span><span class="rseg"><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button></span></div>
+    <div class="r"><span>Body font</span><span class="rseg"><button type="button" data-font="serif">Serif</button><button type="button" data-font="sans">Sans</button></span></div></div></div>
+</header>
+<main id="main">
+
+<div class="reader wrap">
+<article class="entry-page">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="../patterns.html">Agentic coding</a></nav>
+  <ol class="stepper" aria-label="The nine patterns"><li><a href="01-agent-assisted-discovery.html" title="Agent-Assisted Discovery"><span class="vh">1. Agent-Assisted Discovery</span><span aria-hidden="true">1</span></a></li><li><a href="02-specification-driven-dev.html" title="Specification-Driven Development"><span class="vh">2. Specification-Driven Development</span><span aria-hidden="true">2</span></a></li><li><a href="03-plan-driven-task-decomposition.html" title="Plan-Driven Task Decomposition"><span class="vh">3. Plan-Driven Task Decomposition</span><span aria-hidden="true">3</span></a></li><li><a href="04-incremental-execution.html" title="Incremental Execution"><span class="vh">4. Incremental Execution</span><span aria-hidden="true">4</span></a></li><li><a href="05-role-based-development.html" title="Role-Based Development &amp; Subagents"><span class="vh">5. Role-Based Development &amp; Subagents</span><span aria-hidden="true">5</span></a></li><li><a href="06-memory-context-management.html" title="Memory &amp; Context Management"><span class="vh">6. Memory &amp; Context Management</span><span aria-hidden="true">6</span></a></li><li><a href="07-verification-first.html" title="Verification-First Engineering"><span class="vh">7. Verification-First Engineering</span><span aria-hidden="true">7</span></a></li><li><a href="08-rollback-reversibility.html" aria-current="page" title="Rollback &amp; Reversibility"><span class="vh">8. Rollback &amp; Reversibility</span><span aria-hidden="true">8</span></a></li><li><a href="09-cleanup-hygiene.html" title="Cleanup &amp; Hygiene"><span class="vh">9. Cleanup &amp; Hygiene</span><span aria-hidden="true">9</span></a></li></ol>
+  <h1 style="view-transition-name:a-08-rollback-reversibility">Rollback &amp; Reversibility</h1>
+  <p class="facts">May 25, 2026 • Alex Serban</p>
+  <p class="facts">8 / 9 · Recovery paths and cheap reversal of bad states</p>
+  <div class="intent key"><h2 class="lab">Intent</h2><p>Build recovery into the workflow through checkpoints, isolated branches, worktrees, and other rollback targets before failures occur.</p></div>
+  <div class="pair">
+    <div><h2>Correct Use</h2>Commit after each verified unit of work and keep rollback targets semantically meaningful, not merely chronological.</div>
+    <div class="skip-side"><h2>Failure Mode If Skipped</h2>Recovery becomes so expensive that teams tolerate bad intermediate states or discard useful work wholesale.</div>
+  </div>
+  <div class="read">
+    <h2 id="problem">Problem</h2>Agentic sessions can create many dependent edits in a short time. Without checkpoints, recovery often means abandoning the whole session rather than undoing the faulty step.
+    <h2 id="pattern">Pattern</h2>Build recovery into the workflow through checkpoint commits, isolated branches, or worktrees. Reversibility should be treated as a design property of the process, not as an emergency measure.
+    <h2 id="rationale">Rationale</h2>
+<p>Agentic changes can compound rapidly. A single session may touch many files in quick succession, and later edits often assume that earlier ones succeeded. Once that happens, recovery is no longer a matter of undoing one line or one file. It becomes a question of how far back the codebase must move to regain internal consistency.</p>
+<p>In agentic development, changes can compound rapidly. A single agent session may touch dozens of files in quick succession, creating a tightly coupled chain of edits. Later edits often assume that earlier ones succeeded. Rolling back to an intermediate state may therefore leave the codebase inconsistent: imports reference moved symbols, tests assert removed behaviour, and configurations point to renamed paths.</p>
+<pre tabindex="0"><code>graph LR
+classDef good fill:#2d6a4f,stroke:#1b4332,color:#fff
+classDef danger fill:#e63946,stroke:#a4161a,color:#fff
+classDef warn fill:#e9c46a,stroke:#e76f51,color:#000
+classDef neutral fill:#457b9d,stroke:#1d3557,color:#fff
+S["✅ Known Good State"]:::good
+A["Step 1: Rename function"]:::neutral
+B["Step 2: Update 12 callers"]:::neutral
+C["Step 3: Adjust tests"]:::neutral
+D["Step 4: Update docs"]:::neutral
+E["❌ Bug detected here"]:::danger
+S --&gt; A --&gt; B --&gt; C --&gt; D --&gt; E
+R1["🔙 Rollback to Step 3?"]:::warn
+R1 -. "Docs reference\nnew function name" .-&gt; D
+R2["🔙 Rollback to Step 1?"]:::warn
+R2 -. "12 callers still\nuse old name" .-&gt; B
+R2 -. "Tests expect\nnew signature" .-&gt; C
+E --&gt; R1
+E --&gt; R2
+</code></pre>
+<p>Without fine-grained checkpoints, rollback often becomes possible only at the beginning of the session because intermediate states are internally inconsistent.</p>
+<h2 id="how-to-apply-the-pattern">How to Apply the Pattern</h2>
+<p>Reversibility should be prepared before execution rather than improvised after failure.</p>
+<ol>
+<li>Start from a verified baseline.</li>
+<li>Create a checkpoint or isolated working state before risky work begins.</li>
+<li>Commit or checkpoint each verified unit of progress.</li>
+<li>Use rollback targets that correspond to meaningful states, not just arbitrary timestamps.</li>
+<li>Choose the smallest rollback action that restores consistency.</li>
+</ol>
+<p>The central objective is to make recovery cheap enough that teams actually use it when something goes wrong.</p>
+<h2 id="supporting-practices">Supporting Practices</h2>
+<h3>Use Multiple Rollback Mechanisms</h3>
+<table>
+<thead>
+<tr>
+<th>Mechanism</th>
+<th>Description</th>
+<th>When to Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Git commits</strong></td>
+<td>Commit before each agent interaction</td>
+<td>Always</td>
+</tr>
+<tr>
+<td><strong>Branches</strong></td>
+<td>Isolate experimental work</td>
+<td>Risky changes</td>
+</tr>
+<tr>
+<td><strong>Checkpoints</strong></td>
+<td>Named save points for complex work</td>
+<td>Multi-step tasks</td>
+</tr>
+<tr>
+<td><strong>Backups</strong></td>
+<td>For non-git artefacts</td>
+<td>Databases, configs</td>
+</tr>
+<tr>
+<td><strong>Snapshots</strong></td>
+<td>Full environment state</td>
+<td>Major changes</td>
+</tr>
+</tbody>
+</table>
+<h3>Start from a Verified Baseline</h3>
+<p>Before engaging an agent on any task, confirm the codebase is in a known-good state:</p>
+<pre tabindex="0"><code># Verify the baseline before any agent task
+npm run lint # or equivalent
+npm test # all tests should pass
+git status # no uncommitted changes
+</code></pre>
+<p>Starting from a broken or dirty state means it is impossible to distinguish agent-introduced failures from pre-existing ones. The baseline check is the precondition for any rollback strategy being meaningful.</p>
+<h3>Create a Pre-Task Checkpoint</h3>
+<pre tabindex="0"><code># Before any agent task
+git add -A
+git stash push -m "checkpoint: before agent task $(date +%Y%m%d-%H%M%S)"
+# or
+git commit -m "checkpoint: before [task description]"
+git checkout -b agent/task-name
+</code></pre>
+<h3>Use a Rollback Decision Path</h3>
+<pre tabindex="0"><code>Change failed verification?
+│
+├── Single file affected ──▶ git checkout -- file
+│
+├── Multiple files, clear scope ──▶ git reset --hard HEAD~1
+│
+└── Unknown scope ──▶ Full rollback ──▶ Manual investigation
+</code></pre>
+<h3>Match the Rollback Level to the Failure Scope</h3>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Command</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Single file</strong></td>
+<td><code>git checkout -- path/to/file</code></td>
+<td>One file has issues</td>
+</tr>
+<tr>
+<td><strong>Last commit</strong></td>
+<td><code>git reset --hard HEAD~1</code></td>
+<td>Recent commit was bad</td>
+</tr>
+<tr>
+<td><strong>To checkpoint</strong></td>
+<td><code>git reset --hard &lt;commit&gt;</code></td>
+<td>Need to go back further</td>
+</tr>
+<tr>
+<td><strong>Branch abandon</strong></td>
+<td><code>git checkout main; git branch -D agent/task</code></td>
+<td>Entire approach failed</td>
+</tr>
+<tr>
+<td><strong>Stash restore</strong></td>
+<td><code>git stash pop</code></td>
+<td>Restore pre-task state</td>
+</tr>
+</tbody>
+</table>
+<h2 id="practices">Practices</h2>
+<ul>
+<li>Checkpoint after each coherent unit rather than after each individual file edit</li>
+<li>Commit after every verified step</li>
+<li>Use descriptive commit messages that capture <em>what is now consistent</em></li>
+<li>Create branches for risky changes</li>
+<li>Document known-good states</li>
+<li>Test rollback procedures periodically</li>
+<li>Automate checkpoint creation before agent tasks</li>
+<li>Prefer small, self-contained agent tasks to limit the blast radius of compounding changes</li>
+<li>Use git worktrees for parallel or experimental agent sessions</li>
+<li>Consider branching strategies that make agent work explicit and reviewable before it reaches the main branch</li>
+<li>Tag AI-generated branches to distinguish them from human-authored branches</li>
+</ul>
+<h2 id="anti-patterns">Anti-patterns</h2>
+<ul>
+<li>Working on the main branch directly</li>
+<li>Large uncommitted change sets</li>
+<li>No checkpoint before risky operations</li>
+<li>Assuming rollback will be easy</li>
+<li>Not testing rollback procedures</li>
+</ul>
+<h2 id="indicators">Indicators</h2>
+<ul>
+<li>Time required to return the repository to a known-good state after failure</li>
+<li>Frequency with which teams can roll back one verified unit rather than abandoning the full session</li>
+<li>Number of verified checkpoints created during multi-step tasks</li>
+<li>Incidence of inconsistent intermediate states after attempted rollback</li>
+</ul>
+<br><br>
+<br><br>
+  </div>
+  <nav class="pn" aria-label="Previous and next pattern"><a class="p" href="07-verification-first.html"><span>Previous</span>Verification-First Engineering</a><a class="n" href="09-cleanup-hygiene.html"><span>Next</span>Cleanup &amp; Hygiene</a></nav>
+</article>
+</div>
+<nav class="crail" aria-label="Contents"><ol><li><a href="#problem">Problem</a></li><li><a href="#pattern">Pattern</a></li><li><a href="#rationale">Rationale</a></li><li><a href="#how-to-apply-the-pattern">How to Apply the Pattern</a></li><li><a href="#supporting-practices">Supporting Practices</a></li><li><a href="#practices">Practices</a></li><li><a href="#anti-patterns">Anti-patterns</a></li><li><a href="#indicators">Indicators</a></li></ol></nav>
+</main>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="f-id">
+      <a class="f-brand" href="../index.html"><span>Software Engineering for Machine Learning</span></a>
+      <p><a href="https://www.universiteitleiden.nl/en/science/computer-science" rel="noopener">Leiden Institute of Advanced Computer Science (LIACS),</a> The Netherlands</p>
+    </div>
+    <nav class="f-col" aria-label="Explore"><h2>Explore</h2><ul><li><a href="../practices.html">Engineering practices</a></li><li><a href="../patterns.html">Agentic coding</a></li><li><a href="../writing.html">Articles</a></li><li><a href="../courses.html">Courses</a></li><li><a href="../publications.html">Publications</a></li><li><a href="../team.html">Team</a></li></ul></nav>
+    <nav class="f-col" aria-label="Data and reports"><h2>Data and reports</h2><ul><li><a href="../adoption.html">Adoption atlas</a></li><li><a href="../ranking.html">Ranking</a></li><li><a href="../effects.html">Effects</a></li><li><a href="../eu.html">EU guidelines</a></li><li><a href="../report2020.html">2020 report</a></li><li><a href="../automl-report2020.html">2020 AutoML report</a></li></ul></nav>
+  </div>
+</footer>
+</body>
+</html>

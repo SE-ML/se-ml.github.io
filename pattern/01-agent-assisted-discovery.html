@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+<title>Agent-Assisted Discovery · SE-ML</title>
+<meta name="description" content="Use agents as exploratory instruments before implementation to build a reliable local model of the codebase, domain, and task constraints.">
+<link rel="canonical" href="https://se-ml.github.io/pattern/01-agent-assisted-discovery.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Software Engineering for Machine Learning">
+<meta property="og:title" content="Agent-Assisted Discovery · SE-ML">
+<meta property="og:description" content="Use agents as exploratory instruments before implementation to build a reliable local model of the codebase, domain, and task constraints.">
+<meta property="og:url" content="https://se-ml.github.io/pattern/01-agent-assisted-discovery.html">
+<meta property="og:image" content="https://se-ml.github.io/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light">
+<script>document.documentElement.classList.add('js');try{if(sessionStorage.getItem('seml-rise'))document.documentElement.classList.add('risen');else sessionStorage.setItem('seml-rise','1')}catch(_){}try{var t=JSON.parse(localStorage.getItem('seml-read')||'{}');if(t.size)document.documentElement.style.setProperty('--rs',t.size);if(t.font)document.documentElement.dataset.font=t.font}catch(_){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Space+Grotesk:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="entry-pg">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="../index.html" aria-label="SE4ML home"><span class="wm" aria-hidden="true">se<span class="r">4</span><span class="m">ml</span></span></a>
+  <nav class="nav" aria-label="Main"><a href="../practices.html">Engineering practices</a><a href="../patterns.html" aria-current="page">Agentic coding</a><a href="../writing.html">Articles</a><a href="../courses.html">Courses</a><a href="../publications.html">Publications</a><a href="../team.html">Team</a></nav>
+  <div class="aa"><button class="aab" type="button" aria-expanded="false" aria-controls="aap" aria-label="Text settings">Aa</button>
+    <div class="aap" id="aap" hidden><div class="r"><span>Text size</span><span class="rseg"><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button></span></div>
+    <div class="r"><span>Body font</span><span class="rseg"><button type="button" data-font="serif">Serif</button><button type="button" data-font="sans">Sans</button></span></div></div></div>
+</header>
+<main id="main">
+
+<div class="reader wrap">
+<article class="entry-page">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="../patterns.html">Agentic coding</a></nav>
+  <ol class="stepper" aria-label="The nine patterns"><li><a href="01-agent-assisted-discovery.html" aria-current="page" title="Agent-Assisted Discovery"><span class="vh">1. Agent-Assisted Discovery</span><span aria-hidden="true">1</span></a></li><li><a href="02-specification-driven-dev.html" title="Specification-Driven Development"><span class="vh">2. Specification-Driven Development</span><span aria-hidden="true">2</span></a></li><li><a href="03-plan-driven-task-decomposition.html" title="Plan-Driven Task Decomposition"><span class="vh">3. Plan-Driven Task Decomposition</span><span aria-hidden="true">3</span></a></li><li><a href="04-incremental-execution.html" title="Incremental Execution"><span class="vh">4. Incremental Execution</span><span aria-hidden="true">4</span></a></li><li><a href="05-role-based-development.html" title="Role-Based Development &amp; Subagents"><span class="vh">5. Role-Based Development &amp; Subagents</span><span aria-hidden="true">5</span></a></li><li><a href="06-memory-context-management.html" title="Memory &amp; Context Management"><span class="vh">6. Memory &amp; Context Management</span><span aria-hidden="true">6</span></a></li><li><a href="07-verification-first.html" title="Verification-First Engineering"><span class="vh">7. Verification-First Engineering</span><span aria-hidden="true">7</span></a></li><li><a href="08-rollback-reversibility.html" title="Rollback &amp; Reversibility"><span class="vh">8. Rollback &amp; Reversibility</span><span aria-hidden="true">8</span></a></li><li><a href="09-cleanup-hygiene.html" title="Cleanup &amp; Hygiene"><span class="vh">9. Cleanup &amp; Hygiene</span><span aria-hidden="true">9</span></a></li></ol>
+  <h1 style="view-transition-name:a-01-agent-assisted-discovery">Agent-Assisted Discovery</h1>
+  <p class="facts">May 25, 2026 • Alex Serban</p>
+  <p class="facts">1 / 9 · Codebase and problem discovery before implementation</p>
+  <div class="intent key"><h2 class="lab">Intent</h2><p>Use agents as exploratory instruments before implementation to build a reliable local model of the codebase, domain, and task constraints.</p></div>
+  <div class="pair">
+    <div><h2>Correct Use</h2>Ask for explanations, dependency traces, and alternatives before requesting implementation. Validate the findings against code and documents. Record durable discoveries for reuse.</div>
+    <div class="skip-side"><h2>Failure Mode If Skipped</h2>The task begins from a false local model of the system. Resulting errors then appear later as implementation defects rather than comprehension defects.</div>
+  </div>
+  <div class="read">
+    <h2 id="problem">Problem</h2>Both the developer and the agent often begin with an incomplete local model of the codebase, architecture, and domain constraints. In agentic workflows, that missing understanding is costly because the agent will often fill gaps with plausible inference unless the relevant context is surfaced and checked.
+    <h2 id="pattern">Pattern</h2>Use an agent first as an exploratory instrument rather than as an implementer. Map the local decision surface before changing code: which component owns the behaviour, which dependencies may be affected, and which assumptions matter.
+    <h2 id="rationale">Rationale</h2>
+<p>Discovery is not only a navigation activity. It is also a learning activity. The immediate problem is not simply that the developer lacks information. It is that both the developer and the agent begin with only partial context, but the agent will often continue by inferring what is missing. The developer therefore needs enough understanding to validate, debug, and extend the result. Discovery reduces this avoidable uncertainty before specification and implementation begin.</p>
+<p>This is especially important in unfamiliar or poorly documented environments. Common discovery tasks include:</p>
+<ul>
+<li>Navigating undocumented legacy systems</li>
+<li>Understanding domain-specific terminology</li>
+<li>Mapping architecture and dependencies</li>
+<li>Finding relevant code locations</li>
+<li>Learning new frameworks or libraries</li>
+</ul>
+<h2 id="how-to-apply-the-pattern">How to Apply the Pattern</h2>
+<p>Discovery should proceed from broad orientation to narrow verification.</p>
+<ol>
+<li>Start by locating the relevant subsystem, files, and ownership boundaries.</li>
+<li>Ask the agent to explain behaviour, dependencies, terminology, and likely side effects.</li>
+<li>Request alternatives and trade-offs before accepting any proposed direction.</li>
+<li>Verify the explanation against the codebase and available documentation.</li>
+<li>Record the resulting understanding in a durable form when it is likely to be needed again in later sessions.</li>
+</ol>
+<p>The guiding principle is simple: code or reasoning that cannot be explained clearly is difficult to validate, debug, or extend.</p>
+<h2 id="useful-question-types">Useful Question Types</h2>
+<table>
+<thead>
+<tr>
+<th>Discovery Type</th>
+<th>Purpose</th>
+<th>Example Prompts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Codebase exploration</strong></td>
+<td>Identify structure and ownership</td>
+<td>“Explain the architecture of this subsystem”</td>
+</tr>
+<tr>
+<td><strong>Domain translation</strong></td>
+<td>Clarify local terminology and concepts</td>
+<td>“What does this term mean in this project?”</td>
+</tr>
+<tr>
+<td><strong>Dependency mapping</strong></td>
+<td>Surface side effects and affected components</td>
+<td>“What would break if I change this function?”</td>
+</tr>
+<tr>
+<td><strong>Alternative analysis</strong></td>
+<td>Compare plausible approaches</td>
+<td>“Show me 2-3 ways to solve this and their trade-offs”</td>
+</tr>
+<tr>
+<td><strong>Assumption checking</strong></td>
+<td>Expose uncertainty that needs verification</td>
+<td>“What assumptions did you make that I should verify?”</td>
+</tr>
+</tbody>
+</table>
+<p>Useful follow-up prompts include:</p>
+<ul>
+<li>“Why was this approach used here rather than a simpler alternative?”</li>
+<li>“Can you explain this control flow step by step?”</li>
+<li>“Which parts of this answer come from the codebase, and which are inferences?”</li>
+<li>“What should I inspect directly before trusting this explanation?”</li>
+</ul>
+<h2 id="supporting-practices">Supporting Practices</h2>
+<h3>Review Discovery Outputs</h3>
+<p>Discovery often produces explanations, summaries, and early code suggestions. These should still be reviewed critically.</p>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Questions to ask</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Code Quality</strong></td>
+<td>Is the explanation consistent with the actual code structure and behaviour?</td>
+</tr>
+<tr>
+<td><strong>Architecture</strong></td>
+<td>Does the agent identify the correct component boundaries and dependencies?</td>
+</tr>
+<tr>
+<td><strong>Testing</strong></td>
+<td>Are relevant tests or verification points identified?</td>
+</tr>
+<tr>
+<td><strong>Requirements</strong></td>
+<td>Does the explanation remain aligned with the task rather than drifting into unrelated areas?</td>
+</tr>
+</tbody>
+</table>
+<p>Useful review principles are:</p>
+<ul>
+<li>Classify issues by actual severity</li>
+<li>Refer to specific locations and behaviours</li>
+<li>Explain why an issue matters</li>
+<li>State a clear review outcome</li>
+</ul>
+<h3>Use Discovery to Support Brainstorming</h3>
+<p>When discovery is used to turn an idea into a design or specification, keep the conversation structured.</p>
+<ol>
+<li>Check the current project state first.</li>
+<li>Refine the idea one question at a time.</li>
+<li>Prefer focused or multiple-choice questions where possible.</li>
+<li>Summarize the resulting design in short sections and validate each section.</li>
+<li>Write the validated design to a reusable project artefact.</li>
+</ol>
+<p>The one-question-per-message discipline is useful because models often answer multiple questions superficially rather than addressing any of them in depth.</p>
+<h3>Maintain a Project Brief</h3>
+<p>For existing codebases, a short project brief can provide targeted context without loading the full repository. A useful brief typically includes:</p>
+<ul>
+<li>Goals and a short architecture overview</li>
+<li>Key technical constraints, stack, and versions in use</li>
+<li>Recently completed work</li>
+<li>Explicit task boundaries or areas that should not be touched</li>
+<li>Pointers to key files, modules, or directories</li>
+</ul>
+<p>Update the brief at the end of each session so it can serve as a handover artefact for later work. This is a supporting practice rather than the core of the pattern: Pattern 1 is about surfacing the missing understanding, while Memory and Context Management is about preserving it effectively.</p>
+<h2 id="anti-patterns">Anti-patterns</h2>
+<ul>
+<li>Trusting agent explanations without verification</li>
+<li>Skipping discovery and moving directly to implementation</li>
+<li>Accepting vague explanations without follow-up questions</li>
+<li>Assuming the agent knows facts it cannot observe</li>
+<li>Accepting code or explanations that cannot be stated clearly</li>
+</ul>
+<h2 id="indicators">Indicators</h2>
+<ul>
+<li>Time to first meaningful contribution during onboarding or handoff</li>
+<li>Accuracy of agent-provided explanations under spot-checking</li>
+<li>Number of false assumptions identified before implementation</li>
+</ul>
+<h2 id="example-workflow">Example Workflow</h2>
+<pre tabindex="0"><code>1. Initial exploration
+-&gt; "Give me a high-level overview of this codebase structure"
+2. Focused investigation
+-&gt; "How does authentication work in this system?"
+3. Verification
+-&gt; Read the relevant authentication code to confirm the explanation
+4. Documentation
+-&gt; Record findings in a reusable context or project brief
+</code></pre>
+<br><br>
+<br><br>
+  </div>
+  <nav class="pn" aria-label="Previous and next pattern"><span></span><a class="n" href="02-specification-driven-dev.html"><span>Next</span>Specification-Driven Development</a></nav>
+</article>
+</div>
+<nav class="crail" aria-label="Contents"><ol><li><a href="#problem">Problem</a></li><li><a href="#pattern">Pattern</a></li><li><a href="#rationale">Rationale</a></li><li><a href="#how-to-apply-the-pattern">How to Apply the Pattern</a></li><li><a href="#useful-question-types">Useful Question Types</a></li><li><a href="#supporting-practices">Supporting Practices</a></li><li><a href="#anti-patterns">Anti-patterns</a></li><li><a href="#indicators">Indicators</a></li><li><a href="#example-workflow">Example Workflow</a></li></ol></nav>
+</main>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="f-id">
+      <a class="f-brand" href="../index.html"><span>Software Engineering for Machine Learning</span></a>
+      <p><a href="https://www.universiteitleiden.nl/en/science/computer-science" rel="noopener">Leiden Institute of Advanced Computer Science (LIACS),</a> The Netherlands</p>
+    </div>
+    <nav class="f-col" aria-label="Explore"><h2>Explore</h2><ul><li><a href="../practices.html">Engineering practices</a></li><li><a href="../patterns.html">Agentic coding</a></li><li><a href="../writing.html">Articles</a></li><li><a href="../courses.html">Courses</a></li><li><a href="../publications.html">Publications</a></li><li><a href="../team.html">Team</a></li></ul></nav>
+    <nav class="f-col" aria-label="Data and reports"><h2>Data and reports</h2><ul><li><a href="../adoption.html">Adoption atlas</a></li><li><a href="../ranking.html">Ranking</a></li><li><a href="../effects.html">Effects</a></li><li><a href="../eu.html">EU guidelines</a></li><li><a href="../report2020.html">2020 report</a></li><li><a href="../automl-report2020.html">2020 AutoML report</a></li></ul></nav>
+  </div>
+</footer>
+</body>
+</html>

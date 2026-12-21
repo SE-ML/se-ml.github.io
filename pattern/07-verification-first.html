@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+<title>Verification-First Engineering · SE-ML</title>
+<meta name="description" content="Make verification the dominant control loop around each agent step through executable checks, diff review, and scrutiny of unnecessary complexity.">
+<link rel="canonical" href="https://se-ml.github.io/pattern/07-verification-first.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Software Engineering for Machine Learning">
+<meta property="og:title" content="Verification-First Engineering · SE-ML">
+<meta property="og:description" content="Make verification the dominant control loop around each agent step through executable checks, diff review, and scrutiny of unnecessary complexity.">
+<meta property="og:url" content="https://se-ml.github.io/pattern/07-verification-first.html">
+<meta property="og:image" content="https://se-ml.github.io/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light">
+<script>document.documentElement.classList.add('js');try{if(sessionStorage.getItem('seml-rise'))document.documentElement.classList.add('risen');else sessionStorage.setItem('seml-rise','1')}catch(_){}try{var t=JSON.parse(localStorage.getItem('seml-read')||'{}');if(t.size)document.documentElement.style.setProperty('--rs',t.size);if(t.font)document.documentElement.dataset.font=t.font}catch(_){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Space+Grotesk:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="entry-pg">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="../index.html" aria-label="SE4ML home"><span class="wm" aria-hidden="true">se<span class="r">4</span><span class="m">ml</span></span></a>
+  <nav class="nav" aria-label="Main"><a href="../practices.html">Engineering practices</a><a href="../patterns.html" aria-current="page">Agentic coding</a><a href="../writing.html">Articles</a><a href="../courses.html">Courses</a><a href="../publications.html">Publications</a><a href="../team.html">Team</a></nav>
+  <div class="aa"><button class="aab" type="button" aria-expanded="false" aria-controls="aap" aria-label="Text settings">Aa</button>
+    <div class="aap" id="aap" hidden><div class="r"><span>Text size</span><span class="rseg"><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button></span></div>
+    <div class="r"><span>Body font</span><span class="rseg"><button type="button" data-font="serif">Serif</button><button type="button" data-font="sans">Sans</button></span></div></div></div>
+</header>
+<main id="main">
+
+<div class="reader wrap">
+<article class="entry-page">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="../patterns.html">Agentic coding</a></nav>
+  <ol class="stepper" aria-label="The nine patterns"><li><a href="01-agent-assisted-discovery.html" title="Agent-Assisted Discovery"><span class="vh">1. Agent-Assisted Discovery</span><span aria-hidden="true">1</span></a></li><li><a href="02-specification-driven-dev.html" title="Specification-Driven Development"><span class="vh">2. Specification-Driven Development</span><span aria-hidden="true">2</span></a></li><li><a href="03-plan-driven-task-decomposition.html" title="Plan-Driven Task Decomposition"><span class="vh">3. Plan-Driven Task Decomposition</span><span aria-hidden="true">3</span></a></li><li><a href="04-incremental-execution.html" title="Incremental Execution"><span class="vh">4. Incremental Execution</span><span aria-hidden="true">4</span></a></li><li><a href="05-role-based-development.html" title="Role-Based Development &amp; Subagents"><span class="vh">5. Role-Based Development &amp; Subagents</span><span aria-hidden="true">5</span></a></li><li><a href="06-memory-context-management.html" title="Memory &amp; Context Management"><span class="vh">6. Memory &amp; Context Management</span><span aria-hidden="true">6</span></a></li><li><a href="07-verification-first.html" aria-current="page" title="Verification-First Engineering"><span class="vh">7. Verification-First Engineering</span><span aria-hidden="true">7</span></a></li><li><a href="08-rollback-reversibility.html" title="Rollback &amp; Reversibility"><span class="vh">8. Rollback &amp; Reversibility</span><span aria-hidden="true">8</span></a></li><li><a href="09-cleanup-hygiene.html" title="Cleanup &amp; Hygiene"><span class="vh">9. Cleanup &amp; Hygiene</span><span aria-hidden="true">9</span></a></li></ol>
+  <h1 style="view-transition-name:a-07-verification-first">Verification-First Engineering</h1>
+  <p class="facts">May 25, 2026 • Alex Serban</p>
+  <p class="facts">7 / 9 · Independent checks and falsification loops</p>
+  <div class="intent key"><h2 class="lab">Intent</h2><p>Make verification the dominant control loop around each agent step through executable checks, diff review, and scrutiny of unnecessary complexity.</p></div>
+  <div class="pair">
+    <div><h2>Correct Use</h2>Run the cheapest discriminating validation immediately after each edit, review the resulting changes, and reject outputs that cannot be explained clearly.</div>
+    <div class="skip-side"><h2>Failure Mode If Skipped</h2>Plausible but wrong code enters the codebase because no stage in the workflow was designed to falsify it.</div>
+  </div>
+  <div class="read">
+    <h2 id="problem">Problem</h2>Agent output is often convincing before it is correct. Human intuition alone is not a sufficient filter, especially when defects are semantic rather than syntactic.
+    <h2 id="pattern">Pattern</h2>Make verification the dominant control loop around every agent step. This includes executable checks, review of the actual diff, and scrutiny of unnecessary complexity. The key question is not whether the agent claims the task is complete, but whether independent checks support that claim.
+    <h2 id="rationale">Rationale</h2>
+<p>Verification should be driven by explicit success criteria rather than trust in the initial output. The value lies in making the agent iterate against independent checks.</p>
+<p>Common verification targets include:</p>
+<ul>
+<li>Syntactically correct but semantically wrong code</li>
+<li>Plausible-looking but incorrect solutions</li>
+<li>Code that works in isolation but breaks integration</li>
+<li>Hallucinated APIs or non-existent functions</li>
+</ul>
+<p>The main issue is not only that agents can be wrong. It is that they are often wrong in ways that look locally plausible. Verification therefore needs to be designed as a mechanism for falsification rather than as a final sanity check.</p>
+<h2 id="how-to-apply-the-pattern">How to Apply the Pattern</h2>
+<p>Verification should be specified before trust is granted.</p>
+<ol>
+<li>Define objective success criteria for the task.</li>
+<li>Choose the cheapest checks that could disconfirm the current output.</li>
+<li>Run those checks immediately after each edit or step.</li>
+<li>Review the actual diff and resulting complexity, not only the command output.</li>
+<li>Continue only when the current slice is independently supported.</li>
+</ol>
+<p>In practice, this means verification is not a single late-stage activity. It is the main control loop around execution.</p>
+<h2 id="supporting-practices">Supporting Practices</h2>
+<h3>Use Layered Verification</h3>
+<p>Different checks catch different classes of failure.</p>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Mechanism</th>
+<th>When</th>
+<th>Catches</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Syntax</strong></td>
+<td>Parse or compile</td>
+<td>Every edit</td>
+<td>Syntax errors</td>
+</tr>
+<tr>
+<td><strong>Static</strong></td>
+<td>Linting, type checking</td>
+<td>Every edit</td>
+<td>Type errors, style issues</td>
+</tr>
+<tr>
+<td><strong>Unit</strong></td>
+<td>Automated tests</td>
+<td>After implementation</td>
+<td>Logic errors</td>
+</tr>
+<tr>
+<td><strong>Integration</strong></td>
+<td>System tests</td>
+<td>After integration</td>
+<td>Interface errors</td>
+</tr>
+<tr>
+<td><strong>Complexity</strong></td>
+<td>Code review, metrics</td>
+<td>After implementation</td>
+<td>Abstraction bloat, over-engineering</td>
+</tr>
+<tr>
+<td><strong>Cleanup</strong></td>
+<td>Diff review, dead code analysis</td>
+<td>After implementation</td>
+<td>Leftover code, unintended changes</td>
+</tr>
+<tr>
+<td><strong>Human</strong></td>
+<td>Code review</td>
+<td>Before merge</td>
+<td>Design issues, edge cases</td>
+</tr>
+</tbody>
+</table>
+<h3>Design Verification to Catch Common Failure Modes</h3>
+<table>
+<thead>
+<tr>
+<th>Failure Mode</th>
+<th>Description</th>
+<th>Why It Happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Assumption Propagation</strong></td>
+<td>Model misunderstands early, builds entire feature on faulty premises</td>
+<td>You don’t notice until 5 PRs deep and architecture is cemented</td>
+</tr>
+<tr>
+<td><strong>Abstraction Bloat</strong></td>
+<td>1,000 lines where 100 would suffice</td>
+<td>Agents optimise for looking comprehensive, not maintainability</td>
+</tr>
+<tr>
+<td><strong>Dead Code Accumulation</strong></td>
+<td>Old implementations linger, unrelated code altered</td>
+<td>Agents don’t clean up after themselves</td>
+</tr>
+<tr>
+<td><strong>Sycophantic Agreement</strong></td>
+<td>No pushback on incomplete requirements</td>
+<td>Enthusiastic execution of whatever you described</td>
+</tr>
+</tbody>
+</table>
+<h3>Keep the Verification Loop Tight</h3>
+<pre tabindex="0"><code>Agent Output
+│
+▼
+┌────────────┐ fail ┌──────────────┐
+│ Parse │────────▶ Fix Syntax
+└─────┬──────┘ └──────┬───────┘
+│ pass │ retry
+▼ └──────────↺
+┌────────────┐ fail ┌──────────────┐
+│ Lint │────────▶ Fix Issues
+└─────┬──────┘ └──────┬───────┘
+│ pass │ retry
+▼ └──────────↺
+┌────────────┐ fail ┌──────────────┐
+│ Test │────────▶ Fix Logic
+└─────┬──────┘ └──────┬───────┘
+│ pass │ retry
+▼ └──────────↺
+Verified
+</code></pre>
+<h3>Define Explicit Success Criteria</h3>
+<p>Use objective conditions to determine whether a task is complete.</p>
+<pre tabindex="0"><code>## Success Criteria for This Task
+- [ ] All existing tests pass
+- [ ] New tests cover the added functionality
+- [ ] No linting errors
+- [ ] No type errors
+- [ ] Diff shows only intended changes (no dead code)
+- [ ] Solution uses ≤ N lines / ≤ N files (complexity gate)
+</code></pre>
+<p>The task is complete only when all criteria are satisfied.</p>
+<h3>Guard Against Requirement Drift and Sycophantic Testing</h3>
+<p>AI agents often produce an initial result quickly, but the remaining work still includes edge cases, subtle bugs, security considerations, and architectural coherence. In some cases, the final portion of the task takes longer than expected because the developer must debug code they did not write and do not fully understand.</p>
+<p>A related failure mode is <strong>sycophantic testing</strong>: agents write tests that match the implementation they just produced rather than tests that validate the requirements. The result may be a test suite with high coverage but low validation value.</p>
+<p>Practical implications for verification:</p>
+<ul>
+<li>Write tests <em>before</em> asking the agent to implement (test-driven development prevents sycophantic tests)</li>
+<li>Build test suites that verify <strong>behaviour</strong>, not implementation (integration tests, property-based tests, scenario tests)</li>
+<li>When reviewing AI-generated tests, ask: does this test validate the requirement, or does it just confirm what the code currently does?</li>
+</ul>
+<h3>Review Failure Modes Systematically</h3>
+<table>
+<thead>
+<tr>
+<th>Failure Mode</th>
+<th>Likely Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Agent writes code ignoring project conventions</td>
+<td>CLAUDE.md/config doesn’t capture conventions, or agent didn’t read it</td>
+<td>Make config more explicit; start session with confirmation of conventions</td>
+</tr>
+<tr>
+<td>Agent “solves” the problem unexpectedly</td>
+<td>Underspecified task; agent optimised for a proxy metric</td>
+<td>Add explicit constraints and negative requirements to the spec</td>
+</tr>
+<tr>
+<td>Agent gets confused mid-session</td>
+<td>Context window degradation; early context loses influence</td>
+<td>Audit current context, start a fresh session, or re-inject key constraints</td>
+</tr>
+<tr>
+<td>Agent breaks something unrelated</td>
+<td>Insufficient test coverage; scope too broad</td>
+<td>Run full test suite after every task; narrow task scope</td>
+</tr>
+</tbody>
+</table>
+<h3>Keep a Human Verification Checklist</h3>
+<p>Automated checks catch syntax and logic errors, but human review is the only mechanism that catches design issues, unintended scope changes, and the subtle failure modes listed above. Apply this checklist before accepting any non-trivial agent output:</p>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>How</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Read the code</strong></td>
+<td>Line by line, not just skim</td>
+<td>Agents produce plausible-looking but semantically wrong code</td>
+</tr>
+<tr>
+<td><strong>Run it yourself</strong></td>
+<td>Execute, test edge cases</td>
+<td>“It should work” ≠ it works</td>
+</tr>
+<tr>
+<td><strong>Review the diff</strong></td>
+<td><code>git diff</code> — what actually changed?</td>
+<td>Catch unintended modifications and dead code accumulation</td>
+</tr>
+<tr>
+<td><strong>Understand the approach</strong></td>
+<td>Can you explain it to someone else?</td>
+<td>If you can’t explain it, you can’t maintain it</td>
+</tr>
+<tr>
+<td><strong>Question complexity</strong></td>
+<td>Could this be simpler?</td>
+<td>Push back on abstraction bloat proactively</td>
+</tr>
+<tr>
+<td><strong>Verify requirements met</strong></td>
+<td>Check against the original specification</td>
+<td>Agents solve what they understood, not necessarily what you meant</td>
+</tr>
+</tbody>
+</table>
+<p>Code that cannot be explained clearly should not be accepted without further review. Accepting code that is not understood creates a maintenance liability.</p>
+<h2 id="practices">Practices</h2>
+<ul>
+<li>Run static checks automatically after each agent edit</li>
+<li>Write tests before asking agents to implement</li>
+<li>Ask agents to verify their own work (“check if this compiles”)</li>
+<li>Use multiple verification methods in combination</li>
+<li>Automate verification in CI/CD</li>
+<li>Verify early so assumption propagation is caught before it compounds</li>
+<li>Check whether the solution could be simpler</li>
+<li>Review cleanup explicitly by checking the diff for unintended changes and dead code</li>
+<li>Use objective criteria such as tests and linters rather than subjective impressions</li>
+</ul>
+<h2 id="anti-patterns">Anti-patterns</h2>
+<ul>
+<li>Accepting agent code without running it</li>
+<li>Skipping tests because the code appears plausible</li>
+<li>Verifying only at the end of a large change</li>
+<li>Trusting claims that code “should work” without independent checks</li>
+<li>Not reviewing diffs for unintended changes</li>
+<li>Accepting complex solutions without questioning whether they can be simplified</li>
+<li>Relying on agent self-assessment</li>
+</ul>
+<h2 id="indicators">Indicators</h2>
+<ul>
+<li>Share of tasks with explicit success criteria before implementation begins</li>
+<li>Time between an edit and its first independent verification step</li>
+<li>Frequency of defects caught by diff review, complexity review, or human review after tests pass</li>
+<li>Rate of regressions caused by changes that were never independently checked</li>
+</ul>
+<br><br>
+<br><br>
+  </div>
+  <nav class="pn" aria-label="Previous and next pattern"><a class="p" href="06-memory-context-management.html"><span>Previous</span>Memory &amp; Context Management</a><a class="n" href="08-rollback-reversibility.html"><span>Next</span>Rollback &amp; Reversibility</a></nav>
+</article>
+</div>
+<nav class="crail" aria-label="Contents"><ol><li><a href="#problem">Problem</a></li><li><a href="#pattern">Pattern</a></li><li><a href="#rationale">Rationale</a></li><li><a href="#how-to-apply-the-pattern">How to Apply the Pattern</a></li><li><a href="#supporting-practices">Supporting Practices</a></li><li><a href="#practices">Practices</a></li><li><a href="#anti-patterns">Anti-patterns</a></li><li><a href="#indicators">Indicators</a></li></ol></nav>
+</main>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="f-id">
+      <a class="f-brand" href="../index.html"><span>Software Engineering for Machine Learning</span></a>
+      <p><a href="https://www.universiteitleiden.nl/en/science/computer-science" rel="noopener">Leiden Institute of Advanced Computer Science (LIACS),</a> The Netherlands</p>
+    </div>
+    <nav class="f-col" aria-label="Explore"><h2>Explore</h2><ul><li><a href="../practices.html">Engineering practices</a></li><li><a href="../patterns.html">Agentic coding</a></li><li><a href="../writing.html">Articles</a></li><li><a href="../courses.html">Courses</a></li><li><a href="../publications.html">Publications</a></li><li><a href="../team.html">Team</a></li></ul></nav>
+    <nav class="f-col" aria-label="Data and reports"><h2>Data and reports</h2><ul><li><a href="../adoption.html">Adoption atlas</a></li><li><a href="../ranking.html">Ranking</a></li><li><a href="../effects.html">Effects</a></li><li><a href="../eu.html">EU guidelines</a></li><li><a href="../report2020.html">2020 report</a></li><li><a href="../automl-report2020.html">2020 AutoML report</a></li></ul></nav>
+  </div>
+</footer>
+</body>
+</html>

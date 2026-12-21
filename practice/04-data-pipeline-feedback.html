@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+<title>Automate Feedback Loops Between Production Monitoring and Training Pipelines · SE-ML</title>
+<meta name="description" content="Keep deployed models relevant by closing the loop between production signals and training data pipelines.">
+<link rel="canonical" href="https://se-ml.github.io/practice/04-data-pipeline-feedback.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Software Engineering for Machine Learning">
+<meta property="og:title" content="Automate Feedback Loops Between Production Monitoring and Training Pipelines · SE-ML">
+<meta property="og:description" content="Keep deployed models relevant by closing the loop between production signals and training data pipelines.">
+<meta property="og:url" content="https://se-ml.github.io/practice/04-data-pipeline-feedback.html">
+<meta property="og:image" content="https://se-ml.github.io/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light">
+<script>document.documentElement.classList.add('js');try{if(sessionStorage.getItem('seml-rise'))document.documentElement.classList.add('risen');else sessionStorage.setItem('seml-rise','1')}catch(_){}try{var t=JSON.parse(localStorage.getItem('seml-read')||'{}');if(t.size)document.documentElement.style.setProperty('--rs',t.size);if(t.font)document.documentElement.dataset.font=t.font}catch(_){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Space+Grotesk:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="entry-pg">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="../index.html" aria-label="SE4ML home"><span class="wm" aria-hidden="true">se<span class="r">4</span><span class="m">ml</span></span></a>
+  <nav class="nav" aria-label="Main"><a href="../practices.html" aria-current="page">Engineering practices</a><a href="../patterns.html">Agentic coding</a><a href="../writing.html">Articles</a><a href="../courses.html">Courses</a><a href="../publications.html">Publications</a><a href="../team.html">Team</a></nav>
+  <div class="aa"><button class="aab" type="button" aria-expanded="false" aria-controls="aap" aria-label="Text settings">Aa</button>
+    <div class="aap" id="aap" hidden><div class="r"><span>Text size</span><span class="rseg"><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button></span></div>
+    <div class="r"><span>Body font</span><span class="rseg"><button type="button" data-font="serif">Serif</button><button type="button" data-font="sans">Sans</button></span></div></div></div>
+</header>
+<main id="main">
+
+<div class="reader wrap">
+<article class="entry-page">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="../practices.html">Engineering practices</a> / <a href="../practices.html#deployment">Deployment</a></nav>
+  <h1 style="view-transition-name:p-04-data-pipeline-feedback">Automate Feedback Loops Between Production Monitoring and Training Pipelines</h1>
+  <p class="facts">Alex Serban, Koen van der Blom, Joost Visser</p>
+  <p class="facts pfacts"><a class="step" href="04-audit_trails.html" aria-label="Previous practice: Provide Audit Trails" title="Provide Audit Trails">←</a><span class="pos">38 / 57</span><a class="step" href="04-user-feedback.html" aria-label="Next practice: Collect and Incentivize User Feedback from Deployed Models" title="Collect and Incentivize User Feedback from Deployed Models">→</a><span class="dot" aria-hidden="true">·</span><a class="fl" href="../practices.html#deployment">Deployment</a><span class="dot" aria-hidden="true">·</span><a class="diff-link" href="../ranking.html" title="How the ranking works">Difficulty: <span class="diff" data-d="not ranked"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>not ranked</span></a></p>
+  <div class="intent key"><h2 class="lab">Intent</h2><p>Keep deployed models relevant by closing the loop between production signals and training data pipelines.</p></div>
+  <div class="read"><h2 id="motivation">Motivation</h2>Model performance cannot be fully predicted before production. Once deployed, models encounter data distributions and edge cases not represented in training. Without an automated feedback loop, this drift goes unaddressed until manual intervention, often too late to prevent degradation.<h2 id="applicability">Applicability</h2>Applicable to any production-level ML application where the input data distribution may evolve over time, or where model failures need to feed back into retraining.<h2 id="description">Description</h2><p>Once a model is deployed, the relationship between training data and production data is rarely static.
+New user behaviors, seasonal effects, or domain shifts can cause a model to degrade gradually or suddenly.
+Research consistently shows that engineers have limited ability to predict how models behave in production until they are actually there [PRODUNKML].</p>
+<p>To address this, teams should build <strong>automated feedback loops</strong> that connect production monitoring signals back into the data and training pipeline.
+A well-designed feedback pipeline should cover the following stages:</p>
+<h3>1. Automated Outlier and Failure Flagging</h3>
+<p>Configure the monitoring system to automatically detect and flag:</p>
+<ul>
+<li>low-confidence predictions or anomalous output distributions,</li>
+<li>inputs that fall outside the expected feature distribution (out-of-distribution detection),</li>
+<li>prediction errors when ground truth labels become available (e.g. via delayed feedback or user corrections),</li>
+<li>explicit user feedback signals such as corrections, ratings, or rejection actions (see the <a href="../practice/04-user-feedback.html">user feedback</a> practice).</li>
+</ul>
+<p>Flagged samples should be routed automatically to a review or annotation queue, rather than relying on manual inspection.</p>
+<h3>2. Data Quality Checks Before Pipeline Ingestion</h3>
+<p>Before flagged or new data enters the training pipeline, run automated quality checks including:</p>
+<ul>
+<li>schema validation and completeness checks,</li>
+<li>distribution comparison against the current training set to confirm relevance,</li>
+<li>deduplication and label consistency verification.</li>
+</ul>
+<p>Only data that passes these checks should be promoted to the annotation or retraining pipeline.
+This stage extends the static checks described in the <a href="../practice/01-input-data-complete.html">input data</a> and <a href="../practice/01-sanity_check.html">sanity check</a> practices to a continuous, production-triggered context.</p>
+<h3>3. Annotation Workflow Integration</h3>
+<p>Integrate flagged samples with an annotation or labeling workflow, following the <a href="../practice/01-data-label.html">data labeling</a> practice.
+Where possible, automate labeling for high-confidence cases and route ambiguous cases to human annotators.
+Track annotation metadata (annotator, timestamp, confidence) to support traceability.</p>
+<h3>4. Automated Retraining Trigger</h3>
+<p>Once a sufficient volume or quality of new annotated data is available, automatically trigger a retraining job.
+Triggers can be threshold-based (e.g. N new samples, or X% coverage of flagged distribution), schedule-based, or drift-based (measured by a monitoring metric crossing a predefined threshold).
+All new data batches should be versioned and linked to the training runs they produce, following the <a href="../practice/02-data_version.html">versioning practice</a>.
+Retraining should re-run the full validation and evaluation pipeline before any updated model is promoted, and an automatic <a href="../practice/04-rollback_models_prod.html">rollback</a> path should be in place if the new model underperforms.</p>
+<p>This feedback loop complements monitoring-focused practices: rather than simply observing degradation, it provides a path to automatic resolution.
+Note that the complexity of implementing this loop scales with the size of the system; start with a lightweight version (e.g. scheduled batch retraining from flagged data exports) and iterate toward fully automated continuous pipelines.</p><h2 id="related">Related practices</h2><ul class="rel"><li><a href="04-monitor_models_prod.html"><span class="c">Deployment</span><span class="t">Continuously Monitor the Behaviour of Deployed Models</span><span class="arr" aria-hidden="true">→</span></a></li><li><a href="04-dist_skew.html"><span class="c">Deployment</span><span class="t">Perform Checks to Detect Skew between Models</span><span class="arr" aria-hidden="true">→</span></a></li><li><a href="01-input-data-complete.html"><span class="c">Data</span><span class="t">Check that Input Data is Complete, Balanced and Well Distributed</span><span class="arr" aria-hidden="true">→</span></a></li><li><a href="01-sanity_check.html"><span class="c">Data</span><span class="t">Use Sanity Checks for All External Data Sources</span><span class="arr" aria-hidden="true">→</span></a></li><li><a href="01-data-label.html"><span class="c">Data</span><span class="t">Ensure Data Labelling is Performed in a Strictly Controlled Process</span><span class="arr" aria-hidden="true">→</span></a></li><li><a href="02-data_version.html"><span class="c">Training</span><span class="t">Use Versioning for Data, Model, Configurations and Training Scripts</span><span class="arr" aria-hidden="true">→</span></a></li><li><a href="04-rollback_models_prod.html"><span class="c">Deployment</span><span class="t">Enable Automatic Roll Backs for Production Models</span><span class="arr" aria-hidden="true">→</span></a></li><li><a href="04-user-feedback.html"><span class="c">Deployment</span><span class="t">Collect and Incentivize User Feedback from Deployed Models</span><span class="arr" aria-hidden="true">→</span></a></li></ul><h2 id="read-more">Read more</h2><ul>
+<li>
+<a href="https://doi.org/10.1145/3533378" rel="noopener">Machine Learning Operations: A Mapping Study</a>
+</li>
+<li>
+<a href="https://doi.org/10.1145/3449093" rel="noopener">We Have No Idea How Models will Behave in Production until Production: How Engineers Operationalize Machine Learning</a>
+</li>
+</ul>
+<br><br>
+<br><br></div>
+  <nav class="pn" aria-label="Previous and next practice"><a class="p" href="04-audit_trails.html"><span>Previous</span>Provide Audit Trails</a><a class="n" href="04-user-feedback.html"><span>Next</span>Collect and Incentivize User Feedback from Deployed Models</a></nav>
+  <section class="more-list" aria-labelledby="sib-h"><h2 id="sib-h">Deployment practices <span>8 of 13</span></h2><ol class="sib"><li><a href="04-auto_model_packaging.html"><span class="n">31</span>Automate Model Deployment</a></li><li><a href="04-shadow_models_prod.html"><span class="n">32</span>Enable Shadow Deployment</a></li><li><a href="04-monitor_models_prod.html"><span class="n">33</span>Continuously Monitor the Behaviour of Deployed Models</a></li><li><a href="04-dist_skew.html"><span class="n">34</span>Perform Checks to Detect Skew between Models</a></li><li><a href="04-rollback_models_prod.html"><span class="n">35</span>Enable Automatic Roll Backs for Production Models</a></li><li><a href="04-log_production.html"><span class="n">36</span>Log Production Predictions with the Model&#x27;s Version and Input Data</a></li><li><a href="04-audit_trails.html"><span class="n">37</span>Provide Audit Trails</a></li><li aria-current="page"><a href="04-data-pipeline-feedback.html"><span class="n">38</span>Automate Feedback Loops Between Production Monitoring and Training Pipelines</a></li><li><a href="04-user-feedback.html"><span class="n">39</span>Collect and Incentivize User Feedback from Deployed Models</a></li><li><a href="04-fallback-architecture.html"><span class="n">40</span>Design Hierarchical Fallback Architectures for Resilient ML Inference</a></li><li><a href="04-observability.html"><span class="n">41</span>Build an ML Observability Infrastructure</a></li><li><a href="04-guardrails.html"><span class="n">42</span>Apply Layered Guardrails to ML System Behaviour</a></li><li><a href="04-verification-layer.html"><span class="n">43</span>Use an Independent Verification Layer for ML Outputs</a></li></ol></section>
+</article>
+</div>
+<nav class="crail" aria-label="Contents"><ol><li><a href="#motivation">Motivation</a></li><li><a href="#applicability">Applicability</a></li><li><a href="#description">Description</a></li><li><a href="#related">Related practices</a></li><li><a href="#read-more">Read more</a></li></ol></nav>
+</main>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="f-id">
+      <a class="f-brand" href="../index.html"><span>Software Engineering for Machine Learning</span></a>
+      <p><a href="https://www.universiteitleiden.nl/en/science/computer-science" rel="noopener">Leiden Institute of Advanced Computer Science (LIACS),</a> The Netherlands</p>
+    </div>
+    <nav class="f-col" aria-label="Explore"><h2>Explore</h2><ul><li><a href="../practices.html">Engineering practices</a></li><li><a href="../patterns.html">Agentic coding</a></li><li><a href="../writing.html">Articles</a></li><li><a href="../courses.html">Courses</a></li><li><a href="../publications.html">Publications</a></li><li><a href="../team.html">Team</a></li></ul></nav>
+    <nav class="f-col" aria-label="Data and reports"><h2>Data and reports</h2><ul><li><a href="../adoption.html">Adoption atlas</a></li><li><a href="../ranking.html">Ranking</a></li><li><a href="../effects.html">Effects</a></li><li><a href="../eu.html">EU guidelines</a></li><li><a href="../report2020.html">2020 report</a></li><li><a href="../automl-report2020.html">2020 AutoML report</a></li></ul></nav>
+  </div>
+</footer>
+</body>
+</html>

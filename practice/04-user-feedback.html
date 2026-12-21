@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+<title>Collect and Incentivize User Feedback from Deployed Models · SE-ML</title>
+<meta name="description" content="Continuously improve deployed models by systematically collecting and acting on real-world user feedback.">
+<link rel="canonical" href="https://se-ml.github.io/practice/04-user-feedback.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Software Engineering for Machine Learning">
+<meta property="og:title" content="Collect and Incentivize User Feedback from Deployed Models · SE-ML">
+<meta property="og:description" content="Continuously improve deployed models by systematically collecting and acting on real-world user feedback.">
+<meta property="og:url" content="https://se-ml.github.io/practice/04-user-feedback.html">
+<meta property="og:image" content="https://se-ml.github.io/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light">
+<script>document.documentElement.classList.add('js');try{if(sessionStorage.getItem('seml-rise'))document.documentElement.classList.add('risen');else sessionStorage.setItem('seml-rise','1')}catch(_){}try{var t=JSON.parse(localStorage.getItem('seml-read')||'{}');if(t.size)document.documentElement.style.setProperty('--rs',t.size);if(t.font)document.documentElement.dataset.font=t.font}catch(_){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Space+Grotesk:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="entry-pg">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="../index.html" aria-label="SE4ML home"><span class="wm" aria-hidden="true">se<span class="r">4</span><span class="m">ml</span></span></a>
+  <nav class="nav" aria-label="Main"><a href="../practices.html" aria-current="page">Engineering practices</a><a href="../patterns.html">Agentic coding</a><a href="../writing.html">Articles</a><a href="../courses.html">Courses</a><a href="../publications.html">Publications</a><a href="../team.html">Team</a></nav>
+  <div class="aa"><button class="aab" type="button" aria-expanded="false" aria-controls="aap" aria-label="Text settings">Aa</button>
+    <div class="aap" id="aap" hidden><div class="r"><span>Text size</span><span class="rseg"><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button></span></div>
+    <div class="r"><span>Body font</span><span class="rseg"><button type="button" data-font="serif">Serif</button><button type="button" data-font="sans">Sans</button></span></div></div></div>
+</header>
+<main id="main">
+
+<div class="reader wrap">
+<article class="entry-page">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="../practices.html">Engineering practices</a> / <a href="../practices.html#deployment">Deployment</a></nav>
+  <h1 style="view-transition-name:p-04-user-feedback">Collect and Incentivize User Feedback from Deployed Models</h1>
+  <p class="facts">Alex Serban, Koen van der Blom, Joost Visser</p>
+  <p class="facts pfacts"><a class="step" href="04-data-pipeline-feedback.html" aria-label="Previous practice: Automate Feedback Loops Between Production Monitoring and Training Pipelines" title="Automate Feedback Loops Between Production Monitoring and Training Pipelines">←</a><span class="pos">39 / 57</span><a class="step" href="04-fallback-architecture.html" aria-label="Next practice: Design Hierarchical Fallback Architectures for Resilient ML Inference" title="Design Hierarchical Fallback Architectures for Resilient ML Inference">→</a><span class="dot" aria-hidden="true">·</span><a class="fl" href="../practices.html#deployment">Deployment</a><span class="dot" aria-hidden="true">·</span><a class="diff-link" href="../ranking.html" title="How the ranking works">Difficulty: <span class="diff" data-d="not ranked"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>not ranked</span></a></p>
+  <div class="intent key"><h2 class="lab">Intent</h2><p>Continuously improve deployed models by systematically collecting and acting on real-world user feedback.</p></div>
+  <div class="read"><h2 id="motivation">Motivation</h2>Automated monitoring captures system-level signals but cannot fully represent how users experience a model's outputs. User feedback, including corrections, ratings, or explicit signals, reveals failure modes, biases, and gaps that logs alone cannot surface. Without deliberate mechanisms to collect it, this signal is lost and models stagnate relative to real user needs.<h2 id="applicability">Applicability</h2>Applicable to any user-facing ML application where users interact directly with model outputs and can reasonably be expected to provide feedback signals.<h2 id="description">Description</h2><p>Deployed models are experienced by users in ways that are difficult to anticipate from training data or automated metrics alone.
+Users encounter edge cases, culturally specific nuances, domain shifts, and subtle quality issues that system-level monitoring cannot detect.
+Collecting this signal systematically, and giving users reason to provide it, is one of the most underexplored areas of ML engineering practice.</p>
+<h3>Design Explicit Feedback Mechanisms</h3>
+<p>Build lightweight, low-friction feedback affordances directly into the user-facing interface:</p>
+<ul>
+<li>binary signals (thumbs up/down, like/dislike) for quick quality assessment,</li>
+<li>correction interfaces where users can submit an improved output (e.g. a better translation, a corrected label),</li>
+<li>optional free-text comments for nuanced or high-stakes cases.</li>
+</ul>
+<p>Feedback UI should be visible but not intrusive, prompting at natural breakpoints without interrupting task flow.</p>
+<h3>Incentivize Participation</h3>
+<p>Passive feedback mechanisms are often ignored.
+To increase coverage and quality, consider:</p>
+<ul>
+<li>progress indicators or acknowledgements showing users that their feedback has impact,</li>
+<li>aggregate transparency (e.g. “your corrections helped improve X translations this month”),</li>
+<li>domain-specific incentives where appropriate (e.g. gamification in consumer apps, professional recognition in expert tools).</li>
+</ul>
+<p>The goal is to cultivate a sense of collective contribution, particularly important for mitigating biases and improving coverage across diverse user groups.</p>
+<h3>Standardize Feedback Storage and Schema</h3>
+<p>Feedback events should be stored with a consistent schema capturing:</p>
+<ul>
+<li>the original model input and output,</li>
+<li>the user-provided signal or correction,</li>
+<li>a timestamp, session context, and (anonymized) user segment if available.</li>
+</ul>
+<p>This ensures feedback can be traced, audited, and linked to specific model versions.</p>
+<h3>Close the Loop into Training</h3>
+<p>Collected feedback has limited value unless it feeds back into the model improvement cycle.
+Route validated feedback into the annotation and retraining pipeline described in the <a href="../practice/04-data-pipeline-feedback.html">automated feedback loop</a> practice.
+Prioritize feedback samples that are diverse, high-confidence corrections or that represent underperforming user segments.</p>
+<p>Note that the most effective feedback mechanisms are context-dependent; what works in a consumer translation product may not work in a clinical decision support tool.
+Start with the simplest signal that is actionable in your context, measure participation rates, and iterate.</p><h2 id="related">Related practices</h2><ul class="rel"><li><a href="04-monitor_models_prod.html"><span class="c">Deployment</span><span class="t">Continuously Monitor the Behaviour of Deployed Models</span><span class="arr" aria-hidden="true">→</span></a></li><li><a href="04-data-pipeline-feedback.html"><span class="c">Deployment</span><span class="t">Automate Feedback Loops Between Production Monitoring and Training Pipelines</span><span class="arr" aria-hidden="true">→</span></a></li><li><a href="01-data-label.html"><span class="c">Data</span><span class="t">Ensure Data Labelling is Performed in a Strictly Controlled Process</span><span class="arr" aria-hidden="true">→</span></a></li><li><a href="04-dist_skew.html"><span class="c">Deployment</span><span class="t">Perform Checks to Detect Skew between Models</span><span class="arr" aria-hidden="true">→</span></a></li></ul><h2 id="read-more">Read more</h2><ul>
+<li>
+<a href="https://doi.org/10.1145/3449093" rel="noopener">We Have No Idea How Models will Behave in Production until Production: How Engineers Operationalize Machine Learning</a>
+</li>
+</ul>
+<br><br>
+<br><br></div>
+  <nav class="pn" aria-label="Previous and next practice"><a class="p" href="04-data-pipeline-feedback.html"><span>Previous</span>Automate Feedback Loops Between Production Monitoring and Training Pipelines</a><a class="n" href="04-fallback-architecture.html"><span>Next</span>Design Hierarchical Fallback Architectures for Resilient ML Inference</a></nav>
+  <section class="more-list" aria-labelledby="sib-h"><h2 id="sib-h">Deployment practices <span>9 of 13</span></h2><ol class="sib"><li><a href="04-auto_model_packaging.html"><span class="n">31</span>Automate Model Deployment</a></li><li><a href="04-shadow_models_prod.html"><span class="n">32</span>Enable Shadow Deployment</a></li><li><a href="04-monitor_models_prod.html"><span class="n">33</span>Continuously Monitor the Behaviour of Deployed Models</a></li><li><a href="04-dist_skew.html"><span class="n">34</span>Perform Checks to Detect Skew between Models</a></li><li><a href="04-rollback_models_prod.html"><span class="n">35</span>Enable Automatic Roll Backs for Production Models</a></li><li><a href="04-log_production.html"><span class="n">36</span>Log Production Predictions with the Model&#x27;s Version and Input Data</a></li><li><a href="04-audit_trails.html"><span class="n">37</span>Provide Audit Trails</a></li><li><a href="04-data-pipeline-feedback.html"><span class="n">38</span>Automate Feedback Loops Between Production Monitoring and Training Pipelines</a></li><li aria-current="page"><a href="04-user-feedback.html"><span class="n">39</span>Collect and Incentivize User Feedback from Deployed Models</a></li><li><a href="04-fallback-architecture.html"><span class="n">40</span>Design Hierarchical Fallback Architectures for Resilient ML Inference</a></li><li><a href="04-observability.html"><span class="n">41</span>Build an ML Observability Infrastructure</a></li><li><a href="04-guardrails.html"><span class="n">42</span>Apply Layered Guardrails to ML System Behaviour</a></li><li><a href="04-verification-layer.html"><span class="n">43</span>Use an Independent Verification Layer for ML Outputs</a></li></ol></section>
+</article>
+</div>
+<nav class="crail" aria-label="Contents"><ol><li><a href="#motivation">Motivation</a></li><li><a href="#applicability">Applicability</a></li><li><a href="#description">Description</a></li><li><a href="#related">Related practices</a></li><li><a href="#read-more">Read more</a></li></ol></nav>
+</main>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="f-id">
+      <a class="f-brand" href="../index.html"><span>Software Engineering for Machine Learning</span></a>
+      <p><a href="https://www.universiteitleiden.nl/en/science/computer-science" rel="noopener">Leiden Institute of Advanced Computer Science (LIACS),</a> The Netherlands</p>
+    </div>
+    <nav class="f-col" aria-label="Explore"><h2>Explore</h2><ul><li><a href="../practices.html">Engineering practices</a></li><li><a href="../patterns.html">Agentic coding</a></li><li><a href="../writing.html">Articles</a></li><li><a href="../courses.html">Courses</a></li><li><a href="../publications.html">Publications</a></li><li><a href="../team.html">Team</a></li></ul></nav>
+    <nav class="f-col" aria-label="Data and reports"><h2>Data and reports</h2><ul><li><a href="../adoption.html">Adoption atlas</a></li><li><a href="../ranking.html">Ranking</a></li><li><a href="../effects.html">Effects</a></li><li><a href="../eu.html">EU guidelines</a></li><li><a href="../report2020.html">2020 report</a></li><li><a href="../automl-report2020.html">2020 AutoML report</a></li></ul></nav>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+<title>Establish Organizational Structures for Responsible AI Governance · SE-ML</title>
+<meta name="description" content="Embed responsible AI principles into the organization through formal structures, roles, and reporting mechanisms rather than relying on individual goodwill.">
+<link rel="canonical" href="https://se-ml.github.io/practice/06-rai-governance.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Software Engineering for Machine Learning">
+<meta property="og:title" content="Establish Organizational Structures for Responsible AI Governance · SE-ML">
+<meta property="og:description" content="Embed responsible AI principles into the organization through formal structures, roles, and reporting mechanisms rather than relying on individual goodwill.">
+<meta property="og:url" content="https://se-ml.github.io/practice/06-rai-governance.html">
+<meta property="og:image" content="https://se-ml.github.io/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light">
+<script>document.documentElement.classList.add('js');try{if(sessionStorage.getItem('seml-rise'))document.documentElement.classList.add('risen');else sessionStorage.setItem('seml-rise','1')}catch(_){}try{var t=JSON.parse(localStorage.getItem('seml-read')||'{}');if(t.size)document.documentElement.style.setProperty('--rs',t.size);if(t.font)document.documentElement.dataset.font=t.font}catch(_){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Space+Grotesk:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="entry-pg">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="../index.html" aria-label="SE4ML home"><span class="wm" aria-hidden="true">se<span class="r">4</span><span class="m">ml</span></span></a>
+  <nav class="nav" aria-label="Main"><a href="../practices.html" aria-current="page">Engineering practices</a><a href="../patterns.html">Agentic coding</a><a href="../writing.html">Articles</a><a href="../courses.html">Courses</a><a href="../publications.html">Publications</a><a href="../team.html">Team</a></nav>
+  <div class="aa"><button class="aab" type="button" aria-expanded="false" aria-controls="aap" aria-label="Text settings">Aa</button>
+    <div class="aap" id="aap" hidden><div class="r"><span>Text size</span><span class="rseg"><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button></span></div>
+    <div class="r"><span>Body font</span><span class="rseg"><button type="button" data-font="serif">Serif</button><button type="button" data-font="sans">Sans</button></span></div></div></div>
+</header>
+<main id="main">
+
+<div class="reader wrap">
+<article class="entry-page">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="../practices.html">Engineering practices</a> / <a href="../practices.html#governance">Governance</a></nav>
+  <h1 style="view-transition-name:p-06-rai-governance">Establish Organizational Structures for Responsible AI Governance</h1>
+  <p class="facts">Alex Serban, Koen van der Blom, Joost Visser</p>
+  <p class="facts pfacts"><a class="step" href="06-rai-requirements.html" aria-label="Previous practice: Specify Responsible AI Requirements Before Development Begins" title="Specify Responsible AI Requirements Before Development Begins">←</a><span class="pos">56 / 57</span><a class="step" href="06-inference-cost.html" aria-label="Next practice: Track and Govern AI Inference Costs" title="Track and Govern AI Inference Costs">→</a><span class="dot" aria-hidden="true">·</span><a class="fl" href="../practices.html#governance">Governance</a><span class="dot" aria-hidden="true">·</span><a class="diff-link" href="../ranking.html" title="How the ranking works">Difficulty: <span class="diff" data-d="not ranked"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>not ranked</span></a></p>
+  <div class="intent key"><h2 class="lab">Intent</h2><p>Embed responsible AI principles into the organization through formal structures, roles, and reporting mechanisms rather than relying on individual goodwill.</p></div>
+  <div class="read"><h2 id="motivation">Motivation</h2>Technical RAI practices, such as fairness checks, risk assessments, and audits, are only effective if the organization has the structures to act on their findings. Without leadership commitment, dedicated accountability roles, and standardized reporting, RAI concerns get deprioritized under delivery pressure. ISO/IEC 42001 (AI Management Systems) formalizes this organizational dimension as a requirement for trustworthy AI development.<h2 id="applicability">Applicability</h2>Any organization developing or deploying ML applications at scale, or subject to AI regulation, should establish formal RAI governance structures.<h2 id="description">Description</h2><p>Responsible AI is not only a technical challenge; it is an organizational one.
+Individual practitioners cannot reliably enforce ethical standards across complex, multi-team ML systems without institutional support.
+Formal governance structures translate RAI principles into accountable processes, defined roles, and documented decisions, which is a core requirement of the ISO/IEC 42001 AI Management System standard.</p>
+<h3>Establish an Ethics Committee or AI Governance Board</h3>
+<p>Designate a cross-functional body, including technical, legal, domain, and leadership representatives, responsible for:</p>
+<ul>
+<li>reviewing high-risk ML applications before deployment,</li>
+<li>adjudicating ethical concerns escalated by development teams,</li>
+<li>setting and updating organizational RAI policies and standards.</li>
+</ul>
+<p>The committee should have genuine authority to delay or block deployments, not merely advisory status.
+Its remit, membership, and escalation process should be documented and communicated across the organization.</p>
+<h3>Secure and Demonstrate Leadership Commitment</h3>
+<p>RAI governance requires active leadership endorsement, not passive approval.
+Leaders should:</p>
+<ul>
+<li>explicitly include RAI objectives in team and product goals,</li>
+<li>allocate dedicated time and resources for RAI activities (risk assessments, fairness audits, documentation),</li>
+<li>model accountability by making RAI decisions visible, including cases where a deployment was delayed or redesigned on ethical grounds.</li>
+</ul>
+<h3>Adopt Standardized Model Documentation (Model Cards)</h3>
+<p>Require a model card or equivalent structured report for every model promoted to production.
+At minimum, each card should document:</p>
+<ul>
+<li>the model’s intended use and known limitations,</li>
+<li>the training data sources, including demographic coverage,</li>
+<li>evaluation results broken down by relevant subgroups,</li>
+<li>known failure modes and risk mitigations applied.</li>
+</ul>
+<p>Model cards create an organizational memory for RAI decisions and enable external auditors and regulators to assess compliance systematically.</p>
+<h3>Integrate Failure Mode Analysis into the Release Process</h3>
+<p>Before high-stakes deployments, apply a structured failure mode and effects analysis (FMEA) to identify scenarios where the model could fail in harmful ways.
+Document the identified failure modes, their likelihood, potential impact, and the mitigations applied.
+This extends the <a href="../practice/06-risk.html">risk assessment</a> practice into a more systematic, release-blocking process for high-stakes systems.</p><h2 id="related">Related practices</h2><ul class="rel"><li><a href="06-responsible_ml_ai.html"><span class="c">Governance</span><span class="t">Enforce Fairness and Privacy</span><span class="arr" aria-hidden="true">→</span></a></li><li><a href="06-risk.html"><span class="c">Governance</span><span class="t">Perform Risk Assessments</span><span class="arr" aria-hidden="true">→</span></a></li><li><a href="06-audits.html"><span class="c">Governance</span><span class="t">Have Your Application Audited</span><span class="arr" aria-hidden="true">→</span></a></li><li><a href="06-rai-requirements.html"><span class="c">Governance</span><span class="t">Specify Responsible AI Requirements Before Development Begins</span><span class="arr" aria-hidden="true">→</span></a></li><li><a href="06-concerns.html"><span class="c">Governance</span><span class="t">Provide Safe Channels to Raise Concerns</span><span class="arr" aria-hidden="true">→</span></a></li></ul><h2 id="read-more">Read more</h2><ul>
+<li>
+<a href="https://ec.europa.eu/digital-single-market/en/news/ethics-guidelines-trustworthy-ai" rel="noopener">Ethics Guidelines for Trustworthy AI</a>
+</li>
+<li>
+<a href="https://www.iso.org/standard/81230.html" rel="noopener">ISO/IEC 42001: Information Technology — Artificial Intelligence — Management System</a>
+</li>
+<li>
+<a href="https://doi.org/10.1145/3626234" rel="noopener">Responsible AI Pattern Catalogue: A Collection of Best Practices for AI Governance and Engineering</a>
+</li>
+</ul>
+<br><br>
+<br><br></div>
+  <nav class="pn" aria-label="Previous and next practice"><a class="p" href="06-rai-requirements.html"><span>Previous</span>Specify Responsible AI Requirements Before Development Begins</a><a class="n" href="06-inference-cost.html"><span>Next</span>Track and Govern AI Inference Costs</a></nav>
+  <section class="more-list" aria-labelledby="sib-h"><h2 id="sib-h">Governance practices <span>9 of 10</span></h2><ol class="sib"><li><a href="06-code_conduct.html"><span class="n">48</span>Establish Responsible AI Values</a></li><li><a href="06-risk.html"><span class="n">49</span>Perform Risk Assessments</a></li><li><a href="06-responsible_ml_ai.html"><span class="n">50</span>Enforce Fairness and Privacy</a></li><li><a href="06-alert.html"><span class="n">51</span>Inform Users on Machine Learning Usage</a></li><li><a href="06-explainable.html"><span class="n">52</span>Explain Results and Decisions to Users</a></li><li><a href="06-concerns.html"><span class="n">53</span>Provide Safe Channels to Raise Concerns</a></li><li><a href="06-audits.html"><span class="n">54</span>Have Your Application Audited</a></li><li><a href="06-rai-requirements.html"><span class="n">55</span>Specify Responsible AI Requirements Before Development Begins</a></li><li aria-current="page"><a href="06-rai-governance.html"><span class="n">56</span>Establish Organizational Structures for Responsible AI Governance</a></li><li><a href="06-inference-cost.html"><span class="n">57</span>Track and Govern AI Inference Costs</a></li></ol></section>
+</article>
+</div>
+<nav class="crail" aria-label="Contents"><ol><li><a href="#motivation">Motivation</a></li><li><a href="#applicability">Applicability</a></li><li><a href="#description">Description</a></li><li><a href="#related">Related practices</a></li><li><a href="#read-more">Read more</a></li></ol></nav>
+</main>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="f-id">
+      <a class="f-brand" href="../index.html"><span>Software Engineering for Machine Learning</span></a>
+      <p><a href="https://www.universiteitleiden.nl/en/science/computer-science" rel="noopener">Leiden Institute of Advanced Computer Science (LIACS),</a> The Netherlands</p>
+    </div>
+    <nav class="f-col" aria-label="Explore"><h2>Explore</h2><ul><li><a href="../practices.html">Engineering practices</a></li><li><a href="../patterns.html">Agentic coding</a></li><li><a href="../writing.html">Articles</a></li><li><a href="../courses.html">Courses</a></li><li><a href="../publications.html">Publications</a></li><li><a href="../team.html">Team</a></li></ul></nav>
+    <nav class="f-col" aria-label="Data and reports"><h2>Data and reports</h2><ul><li><a href="../adoption.html">Adoption atlas</a></li><li><a href="../ranking.html">Ranking</a></li><li><a href="../effects.html">Effects</a></li><li><a href="../eu.html">EU guidelines</a></li><li><a href="../report2020.html">2020 report</a></li><li><a href="../automl-report2020.html">2020 AutoML report</a></li></ul></nav>
+  </div>
+</footer>
+</body>
+</html>

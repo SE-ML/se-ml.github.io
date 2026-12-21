@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+<title>AutoML adoption in software engineering for machine learning · SE-ML</title>
+<meta name="description" content="Adoption of AutoML and other practices for applications with ML components.">
+<link rel="canonical" href="https://se-ml.github.io/writing/2020-automl.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Software Engineering for Machine Learning">
+<meta property="og:title" content="AutoML adoption in software engineering for machine learning · SE-ML">
+<meta property="og:description" content="Adoption of AutoML and other practices for applications with ML components.">
+<meta property="og:url" content="https://se-ml.github.io/writing/2020-automl.html">
+<meta property="og:image" content="https://se-ml.github.io/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light">
+<script>document.documentElement.classList.add('js');try{if(sessionStorage.getItem('seml-rise'))document.documentElement.classList.add('risen');else sessionStorage.setItem('seml-rise','1')}catch(_){}try{var t=JSON.parse(localStorage.getItem('seml-read')||'{}');if(t.size)document.documentElement.style.setProperty('--rs',t.size);if(t.font)document.documentElement.dataset.font=t.font}catch(_){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Space+Grotesk:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="reader-pg">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="../index.html" aria-label="SE4ML home"><span class="wm" aria-hidden="true">se<span class="r">4</span><span class="m">ml</span></span></a>
+  <nav class="nav" aria-label="Main"><a href="../practices.html">Engineering practices</a><a href="../patterns.html">Agentic coding</a><a href="../writing.html" aria-current="page">Articles</a><a href="../courses.html">Courses</a><a href="../publications.html">Publications</a><a href="../team.html">Team</a></nav>
+  <div class="aa"><button class="aab" type="button" aria-expanded="false" aria-controls="aap" aria-label="Text settings">Aa</button>
+    <div class="aap" id="aap" hidden><div class="r"><span>Text size</span><span class="rseg"><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button></span></div>
+    <div class="r"><span>Body font</span><span class="rseg"><button type="button" data-font="serif">Serif</button><button type="button" data-font="sans">Sans</button></span></div></div></div>
+</header>
+<main id="main">
+
+<div class="reader wrap article">
+  <div class="a-cover"><svg class="cover" viewBox="-110 22 540 132" role="img" aria-label="Cover figure: abstract figure for AutoML adoption in software engineering for machine learning"><rect x="-200" y="0" width="720" height="180" class="cv-bg"/><circle cx="60.0" cy="70.0" r="3" fill="var(--muted)"/><circle cx="92.0" cy="104.0" r="3" fill="var(--muted)"/><circle cx="118.0" cy="52.0" r="3" fill="var(--muted)"/><circle cx="150.0" cy="92.0" r="3" fill="var(--muted)"/><circle cx="178.0" cy="40.0" r="3" fill="var(--muted)"/><circle cx="204.0" cy="118.0" r="3" fill="var(--muted)"/><circle cx="236.0" cy="66.0" r="3" fill="var(--muted)"/><circle cx="262.0" cy="100.0" r="3" fill="var(--muted)"/><path d="M40 130H100.0V110.0H160.0V90.0H220.0V70.0H280.0V50.0" fill="none" stroke="var(--ink)" stroke-width="2"/><circle cx="280.0" cy="50.0" r="6" fill="var(--accent)"/></svg></div>
+  <article>
+    <div class="blk head-blk">
+      <header class="a-h">
+        <h1>AutoML adoption in software engineering for machine learning</h1>
+        <p class="facts">December 11, 2020 •
+      Koen van der Blom, Holger Hoos, Alex Serban, Joost Visser · 3 min read</p>
+        
+      </header>
+    </div>
+    <div class="read prose"><p><em>This blog post has originally been published on <a href="https://automl.org" rel="noopener">automl.org</a></em></p>
+<p><em>In our global survey among teams that build ML applications, we found ample room for increased adoption of AutoML techniques. While AutoML is adopted at least partially by more than 70% of teams in research labs and tech companies, for teams in non-tech and government organisations adoption is still below 50%. Full adoption remains limited to under 10% in research and tech, and to less than 5% in non-tech and government.</em></p>
+<p><strong>Software engineering for machine learning</strong></p>
+<p>With the inclusion of ML techniques in software, the risks and requirements of the software also changes. In turn, the best ways to maintain and develop software with ML components is different from traditional software engineering (TSE). We call this new field software engineering for machine learning (SE4ML).</p>
+<p>Based on a study of the academic and “grey” literature (the latter comprises blog articles, presentation slides and white papers), we identified best practices for SE4ML, and composed a <a href="https://github.com/SE-ML/awesome-seml" rel="noopener">recommended reading list</a> on the topic. These practices include the use of AutoML techniques to improve the use of ML components in software. All practices are described in our <a href="../practices.html">practice catalogue</a>. We encourage readers to have a look and to send us their suggestions for additions.</p>
+<p><img src="https://se-ml.github.io/assets/img/SE4ML-practices-diagram.png" alt="">
+<em>Figure 1: Engineering best practices for machine learning.</em></p>
+<p>Having a solid overview of the best practices, we set up a survey to find out the extent to which these SE4ML practices have already been adopted. We asked teams working on software with machine learning components to which degree they followed each practice in their work. In the resulting data we saw that tech companies have the highest adoption of the new ML related best practices, while research labs have the highest adoption of AutoML. Overall, more practices are adopted by teams that are larger and more experienced, with practices originating from TSE seeing slightly lower adoption than the new ML specific practices.</p>
+<p><strong>Effects of best practice adoption</strong></p>
+<p>Besides the adoption of best practices, we also investigated the effects of the practices. This resulted in insights into which specific practices relate to which desired outcomes. For instance, we found that software quality is influenced most by continuous integration, automated regression tests, and static analysis. On the other hand, agility is primarily affected by automated model deployment, having a cohesive- multi-disciplinary team, and enabling parallel training experiments. With these insights into the effectiveness of different practices, we hope to increase practice adoption and improve the quality of software with ML components.</p>
+<p>A brief overview of additional survey results can be found in our piece titled “<a href="../report2020.html">The 2020 State of Engineering Practices for Machine Learning</a>”, and in our technical publication “<a href="https://doi.org/10.1145/3382494.3410681" rel="noopener">Adoption and Effects of Software Engineering Best Practices in Machine Learning</a>”.</p>
+<p><strong>How about automated ML?</strong></p>
+<p>A recent line of research advancements in ML focuses on automated machine learning (AutoML), an area that aims to automate (parts of) the construction and use of ML pipelines to enable a wider audience to make effective and responsible use of ML, without needing to become an expert in the field. We took a closer look at our survey results and found that, compared to non-tech companies and governmental organisations, research labs and tech companies are ahead in the adoption of AutoML practices (see Figure 2).</p>
+<p><img src="https://se-ml.github.io/assets/img/AutoML-by-organisation.png" alt="">
+<em>Figure 2: AutoML adoption by organisation type.</em></p>
+<p>While overall AutoML adoption is similar across continents, non-profit and low-tech organisations see higher adoption in Europe than in North America. We also found that teams with multiple years of experience are more likely to adopt AutoML techniques. Finally, across the board, there is significant room to increase adoption of AutoML, but this is especially true for non-tech companies and governmental organisations.</p>
+<p>More detailed information on our findings regarding AutoML adoption can be found in our piece titled “<a href="../automl-report2020.html">The 2020 State of AutoML Adoption</a>”.</p>
+<p><strong>Looking forward</strong></p>
+<p>Based on feedback from and interviews with participants, we recently revised our survey to learn more. Specifically, in our latest version of the survey, we ask in more detail about responsible use of ML and about the adoption of different AutoML techniques such as automated feature selection and neural architecture search. You can help us by taking the 10-minute survey and by spreading the word. If you want to stay up to date with our progress, keep an eye on our <a href="https://se-ml.github.io/">website</a>.</p></div>
+    <nav class="pn" aria-label="Older and newer articles"><a class="p" href="2020-report2020.html"><span>Older</span>The 2020 State of Engineering Practices for Machine Learning</a><a class="n" href="2021-trustworthy.html"><span>Newer</span>Why do ML engineers struggle to build trustworthy ML applications?</a></nav>
+  </article>
+</div>
+
+</main>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="f-id">
+      <a class="f-brand" href="../index.html"><span>Software Engineering for Machine Learning</span></a>
+      <p><a href="https://www.universiteitleiden.nl/en/science/computer-science" rel="noopener">Leiden Institute of Advanced Computer Science (LIACS),</a> The Netherlands</p>
+    </div>
+    <nav class="f-col" aria-label="Explore"><h2>Explore</h2><ul><li><a href="../practices.html">Engineering practices</a></li><li><a href="../patterns.html">Agentic coding</a></li><li><a href="../writing.html">Articles</a></li><li><a href="../courses.html">Courses</a></li><li><a href="../publications.html">Publications</a></li><li><a href="../team.html">Team</a></li></ul></nav>
+    <nav class="f-col" aria-label="Data and reports"><h2>Data and reports</h2><ul><li><a href="../adoption.html">Adoption atlas</a></li><li><a href="../ranking.html">Ranking</a></li><li><a href="../effects.html">Effects</a></li><li><a href="../eu.html">EU guidelines</a></li><li><a href="../report2020.html">2020 report</a></li><li><a href="../automl-report2020.html">2020 AutoML report</a></li></ul></nav>
+  </div>
+</footer>
+</body>
+</html>

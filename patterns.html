@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+<title>Agentic Coding: A Pattern Language · SE-ML</title>
+<meta name="description" content="Nine patterns for supervised human-AI software development, from discovery to cleanup.">
+<link rel="canonical" href="https://se-ml.github.io/patterns.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Software Engineering for Machine Learning">
+<meta property="og:title" content="Agentic Coding: A Pattern Language · SE-ML">
+<meta property="og:description" content="Nine patterns for supervised human-AI software development, from discovery to cleanup.">
+<meta property="og:url" content="https://se-ml.github.io/patterns.html">
+<meta property="og:image" content="https://se-ml.github.io/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light">
+<script>document.documentElement.classList.add('js');try{if(sessionStorage.getItem('seml-rise'))document.documentElement.classList.add('risen');else sessionStorage.setItem('seml-rise','1')}catch(_){}try{var t=JSON.parse(localStorage.getItem('seml-read')||'{}');if(t.size)document.documentElement.style.setProperty('--rs',t.size);if(t.font)document.documentElement.dataset.font=t.font}catch(_){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Space+Grotesk:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<script src="assets/site.js" defer></script>
+</head>
+<body class="patterns-page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="index.html" aria-label="SE4ML home"><span class="wm" aria-hidden="true">se<span class="r">4</span><span class="m">ml</span></span></a>
+  <nav class="nav" aria-label="Main"><a href="practices.html">Engineering practices</a><a href="patterns.html" aria-current="page">Agentic coding</a><a href="writing.html">Articles</a><a href="courses.html">Courses</a><a href="publications.html">Publications</a><a href="team.html">Team</a></nav>
+  <div class="aa"><button class="aab" type="button" aria-expanded="false" aria-controls="aap" aria-label="Text settings">Aa</button>
+    <div class="aap" id="aap" hidden><div class="r"><span>Text size</span><span class="rseg"><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button></span></div>
+    <div class="r"><span>Body font</span><span class="rseg"><button type="button" data-font="serif">Serif</button><button type="button" data-font="sans">Sans</button></span></div></div></div>
+</header>
+<main id="main">
+
+<section class="page-h wrap pt-head">
+  <h1>Agentic Coding: A Pattern Language</h1>
+</section>
+<div class="wrap two">
+  <div class="read intro-text">
+<p>
+In agentic coding, developers delegate substantial parts of discovery, specification, implementation, and verification to AI agents. Our concern is therefore less with the generative capabilities of these systems than with how their use should be organised, supervised, and constrained in real development settings.
+</p>
+<p>
+We synthesise nine patterns for structuring this work. The motivation for a pattern language is practical:
+similar failure modes recur across non-trivial, long-lived codebases, especially when generation becomes cheap
+but supervision, review, verification, and rollback remain costly. Under these conditions, the engineering
+problem shifts from generation to control.
+</p>
+<p>
+The patterns are intended as a compact vocabulary for recurring workflow decisions in supervised human-AI
+development. They should be read neither as a fixed methodology nor as evidence-backed guarantees of
+improvement, but as recurrent responses to recurrent problems.
+</p>
+<p>
+The longer argument, including the underlying failure modes and the rationale for a pattern language, is set
+out in the article <a href="writing/2026-agentic-patterns.html">Towards a Pattern Language for Agentic Coding</a>.
+</p></div>
+  <div><h2 class="seq-h">Pattern Catalog</h2><ol class="seq"><li><a href="pattern/01-agent-assisted-discovery.html"><span class="n">1</span><span class="tx"><span class="t" style="view-transition-name:a-01-agent-assisted-discovery">Agent-Assisted Discovery</span><span class="i">Use agents as exploratory instruments before implementation to build a reliable local model of the codebase, domain, and task constraints.</span></span><span class="arr" aria-hidden="true">→</span></a></li><li><a href="pattern/02-specification-driven-dev.html"><span class="n">2</span><span class="tx"><span class="t" style="view-transition-name:a-02-specification-driven-dev">Specification-Driven Development</span><span class="i">State the task declaratively in terms of goals, constraints, context, and acceptance criteria rather than relying on imperative prompts.</span></span><span class="arr" aria-hidden="true">→</span></a></li><li><a href="pattern/03-plan-driven-task-decomposition.html"><span class="n">3</span><span class="tx"><span class="t" style="view-transition-name:a-03-plan-driven-task-decomposition">Plan-Driven Task Decomposition</span><span class="i">Translate a validated specification into an ordered plan of atomic tasks, dependencies, scoped context, and verification points before implementation begins.</span></span><span class="arr" aria-hidden="true">→</span></a></li><li><a href="pattern/04-incremental-execution.html"><span class="n">4</span><span class="tx"><span class="t" style="view-transition-name:a-04-incremental-execution">Incremental Execution</span><span class="i">Carry out one approved task at a time with immediate verification and checkpointing rather than in large agent-issued batches.</span></span><span class="arr" aria-hidden="true">→</span></a></li><li><a href="pattern/05-role-based-development.html"><span class="n">5</span><span class="tx"><span class="t" style="view-transition-name:a-05-role-based-development">Role-Based Development &amp; Subagents</span><span class="i">Distribute work across agents or sessions with distinct roles, scoped context, and structured handoff rather than relying on one overloaded conversation.</span></span><span class="arr" aria-hidden="true">→</span></a></li><li><a href="pattern/06-memory-context-management.html"><span class="n">6</span><span class="tx"><span class="t" style="view-transition-name:a-06-memory-context-management">Memory &amp; Context Management</span><span class="i">Treat context as a controlled input by curating only the relevant code, constraints, examples, and decisions for the current task, while preserving durable knowledge in reusable artefacts.</span></span><span class="arr" aria-hidden="true">→</span></a></li><li><a href="pattern/07-verification-first.html"><span class="n">7</span><span class="tx"><span class="t" style="view-transition-name:a-07-verification-first">Verification-First Engineering</span><span class="i">Make verification the dominant control loop around each agent step through executable checks, diff review, and scrutiny of unnecessary complexity.</span></span><span class="arr" aria-hidden="true">→</span></a></li><li><a href="pattern/08-rollback-reversibility.html"><span class="n">8</span><span class="tx"><span class="t" style="view-transition-name:a-08-rollback-reversibility">Rollback &amp; Reversibility</span><span class="i">Build recovery into the workflow through checkpoints, isolated branches, worktrees, and other rollback targets before failures occur.</span></span><span class="arr" aria-hidden="true">→</span></a></li><li><a href="pattern/09-cleanup-hygiene.html"><span class="n">9</span><span class="tx"><span class="t" style="view-transition-name:a-09-cleanup-hygiene">Cleanup &amp; Hygiene</span><span class="i">Make cleanup an explicit part of the workflow so repositories are left in a clean, reviewable, and maintainable state after agent work.</span></span><span class="arr" aria-hidden="true">→</span></a></li></ol></div>
+</div>
+</main>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="f-id">
+      <a class="f-brand" href="index.html"><span>Software Engineering for Machine Learning</span></a>
+      <p><a href="https://www.universiteitleiden.nl/en/science/computer-science" rel="noopener">Leiden Institute of Advanced Computer Science (LIACS),</a> The Netherlands</p>
+    </div>
+    <nav class="f-col" aria-label="Explore"><h2>Explore</h2><ul><li><a href="practices.html">Engineering practices</a></li><li><a href="patterns.html">Agentic coding</a></li><li><a href="writing.html">Articles</a></li><li><a href="courses.html">Courses</a></li><li><a href="publications.html">Publications</a></li><li><a href="team.html">Team</a></li></ul></nav>
+    <nav class="f-col" aria-label="Data and reports"><h2>Data and reports</h2><ul><li><a href="adoption.html">Adoption atlas</a></li><li><a href="ranking.html">Ranking</a></li><li><a href="effects.html">Effects</a></li><li><a href="eu.html">EU guidelines</a></li><li><a href="report2020.html">2020 report</a></li><li><a href="automl-report2020.html">2020 AutoML report</a></li></ul></nav>
+  </div>
+</footer>
+</body>
+</html>

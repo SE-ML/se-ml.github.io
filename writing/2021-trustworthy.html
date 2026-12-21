@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+<title>Why do ML engineers struggle to build trustworthy ML applications? · SE-ML</title>
+<meta name="description" content="Why trustworthy machine learning remains hard in practice, and which engineering practices can help address fairness, robustness, and security.">
+<link rel="canonical" href="https://se-ml.github.io/writing/2021-trustworthy.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Software Engineering for Machine Learning">
+<meta property="og:title" content="Why do ML engineers struggle to build trustworthy ML applications? · SE-ML">
+<meta property="og:description" content="Why trustworthy machine learning remains hard in practice, and which engineering practices can help address fairness, robustness, and security.">
+<meta property="og:url" content="https://se-ml.github.io/writing/2021-trustworthy.html">
+<meta property="og:image" content="https://se-ml.github.io/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light">
+<script>document.documentElement.classList.add('js');try{if(sessionStorage.getItem('seml-rise'))document.documentElement.classList.add('risen');else sessionStorage.setItem('seml-rise','1')}catch(_){}try{var t=JSON.parse(localStorage.getItem('seml-read')||'{}');if(t.size)document.documentElement.style.setProperty('--rs',t.size);if(t.font)document.documentElement.dataset.font=t.font}catch(_){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Space+Grotesk:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="reader-pg">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="../index.html" aria-label="SE4ML home"><span class="wm" aria-hidden="true">se<span class="r">4</span><span class="m">ml</span></span></a>
+  <nav class="nav" aria-label="Main"><a href="../practices.html">Engineering practices</a><a href="../patterns.html">Agentic coding</a><a href="../writing.html" aria-current="page">Articles</a><a href="../courses.html">Courses</a><a href="../publications.html">Publications</a><a href="../team.html">Team</a></nav>
+  <div class="aa"><button class="aab" type="button" aria-expanded="false" aria-controls="aap" aria-label="Text settings">Aa</button>
+    <div class="aap" id="aap" hidden><div class="r"><span>Text size</span><span class="rseg"><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button></span></div>
+    <div class="r"><span>Body font</span><span class="rseg"><button type="button" data-font="serif">Serif</button><button type="button" data-font="sans">Sans</button></span></div></div></div>
+</header>
+<main id="main">
+
+<div class="reader wrap article">
+  <div class="a-cover"><svg class="cover" viewBox="-110 22 540 132" role="img" aria-label="Cover figure: 3 concerns for Why do ML engineers struggle to build trustworthy ML applications?"><rect x="-200" y="0" width="720" height="180" class="cv-bg"/><circle cx="112" cy="80" r="46" fill="none" stroke="var(--ink)" stroke-width="1.4"/><circle cx="160" cy="80" r="46" fill="none" stroke="var(--accent)" stroke-width="1.4"/><circle cx="208" cy="80" r="46" fill="none" stroke="var(--ink)" stroke-width="1.4"/></svg></div>
+  <article>
+    <div class="blk head-blk">
+      <header class="a-h">
+        <h1>Why do ML engineers struggle to build trustworthy ML applications?</h1>
+        <p class="facts">March 8, 2021 •
+      Alex Serban, Joost Visser · 4 min read</p>
+        
+      </header>
+    </div>
+    <div class="read prose"><p>While research in ethics of AI increased significantly during the last years, practitioners tend to neglect the risks coming from inequity or unfairness of their ML components. This is one of the insights of the annual <a href="https://hai.stanford.edu/blog/state-ai-10-charts" rel="noopener">State of AI</a> report for 2020 recently published by the Human-Centred Artificial Intelligence group from Stanford University.</p>
+<p>Why does this gap exist between theory and practice, and how can it be closed?</p>
+<p>In our own research (SE4ML), we have approached this issue from several angles, specifically for the major AI subarea machine learning (ML). On the one hand, we studied ML engineering practices and their level of adoption among ML engineering teams. On the other hand, we studied the requirements for trustworthy ML formulated by policy makers. Finally, we investigated the relative importance of a range of decision drivers for architects of ML systems.</p>
+<p>As we discuss in more detail below, our overall conclusion is that ML engineering teams lack concrete courses of action for designing and building their systems, specifically to satisfy trustworthiness requirements, such as security, robustness, and fairness. Also, we can draw the conclusion that practitioners are aware of the ethical and robustness risks raised by improper development of ML components, but are currently constrained by more traditional concerns such as scaling their systems, or maintaining performance between training and testing.</p>
+<h2 id="what-are-ml-engineering-practices">What are ML engineering practices?</h2>
+<p>ML engineering is a discipline concerned with developing engineering principles for the design, development, operation and maintenance of software systems with ML components. In order to facilitate the adoption of engineering principles by practitioners, we have systematically distilled actionable engineering practices. On our <a href="../practices.html">website</a>, we share the software engineering best practices for ML components. Moreover, we measure and publish the adoption rate of these practices and their perceived effects, in order to allow comparisons and assessments of teams of engineers building software with ML components.</p>
+<img src="https://se-ml.github.io/assets/img/trustworthy_adoption.png" alt="">
+<p>Adoption of practices for trustworthy ML, in the order defined <a href="../eu.html">in the catalogue</a>.</p>
+<h2 id="trustworthy-ml">Trustworthy ML</h2>
+<p>Following recent interest by policy makers to address improper use of machine learning (ML), we made efforts to extend our catalogue of practices to include operational practices for trustworthy ML.
+In particular, we followed the requirements for trustworthy ML developed by the High level expert group on AI from the European Commission, which defines <a href="https://ec.europa.eu/digital-single-market/en/news/ethics-guidelines-trustworthy-ai" rel="noopener">trustworthy AI</a> as being lawful, ethical and robust, and defines 7 key requirements for trustworthy AI.</p>
+<p>Inspired by these requirements, we searched the literature for engineering practices that can be directly applied by developers, to address ethical and robust development of ML components.
+In total, we identified <a href="../eu.html">14 new practices</a>, which include topics such as testing for bias, assuring security, or having the application audited by third parties.
+For all new practices, we summarised the related work into a body of knowledge that follows the same structure as the previous practices from our catalogue, including detailed description, concise statement of intent, motivation, applicability, related practices, and references.</p>
+<p>We also extended our survey to measure the adoption of trustworthiness practices by teams developing ML solutions.
+Unfortunately, we found out that the practices for trustworthy ML have relatively low adoption (as can be seen in the figure above).
+In particular, practices related to assuring security of ML components have the lowest adoption.</p>
+<p>The contributing factors to these results are diverse.
+For example, most defences against adversarial examples — a known threat to ML components — have been breached.
+Moreover, research into data poisoning attacks shows that only a small percentage of training data needs to be altered in order to induce malicious behaviours.
+We believe the lack of “off the shelf” solution to security issues of ML components is the largest contributor factor to our results.</p>
+<img src="https://se-ml.github.io/assets/img/decision_drivers.png" alt="">
+<p>Architectural decision drivers for systems using ML components.</p>
+<h2 id="architecture-of-ml-systems">Architecture of ML systems</h2>
+<p>In a parallel study, in which we investigated how practitioners define the software architecture of systems with ML components, we asked practitioners to rank the most important decision drivers for their systems.
+Once again, we found out that decision drivers related to trustworthy ML, such as Security, Privacy, or Robustness, were considered less important than more traditional drivers such as Performance or Scalability (as can be seen in the figure above).
+These results entail that practitioners are still working on solving basic concerns for developing and operationalising the ML components, and tend to neglect the importance of trustworthy ML.</p>
+<h2 id="outlook">Outlook</h2>
+<p>We believe that consistent efforts to address ethics and robustness through the eyes of software engineering will enhance the practitioners’ ability to prioritise these requirements, and develop trustworthy ML components.
+Moreover, we believe that the adoption of trustworthiness-specific and general ML engineering practices is interconnected.
+For instance, the practice of continuous integration can make the practices for bias testing more effective.
+Therefore, we are working on defining sets of traditional engineering and trustworthiness related practices that can be directly applied by practitioners to develop more ethical and robust ML components.</p>
+<p>Learn more about the <a href="../eu.html">practices for trustworthy ML</a> by reading our <a href="https://arxiv.org/pdf/2103.00964.pdf" rel="noopener">publication</a>.</p></div>
+    <nav class="pn" aria-label="Older and newer articles"><a class="p" href="2020-automl.html"><span>Older</span>AutoML adoption in software engineering for machine learning</a><a class="n" href="2025-five-y.html"><span>Newer</span>Machine Learning Engineering Practices in Recent Years: Trends and Challenges</a></nav>
+  </article>
+</div>
+<nav class="crail" aria-label="Contents"><ol><li><a href="#what-are-ml-engineering-practices">What are ML engineering practices?</a></li><li><a href="#trustworthy-ml">Trustworthy ML</a></li><li><a href="#architecture-of-ml-systems">Architecture of ML systems</a></li><li><a href="#outlook">Outlook</a></li></ol></nav>
+</main>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="f-id">
+      <a class="f-brand" href="../index.html"><span>Software Engineering for Machine Learning</span></a>
+      <p><a href="https://www.universiteitleiden.nl/en/science/computer-science" rel="noopener">Leiden Institute of Advanced Computer Science (LIACS),</a> The Netherlands</p>
+    </div>
+    <nav class="f-col" aria-label="Explore"><h2>Explore</h2><ul><li><a href="../practices.html">Engineering practices</a></li><li><a href="../patterns.html">Agentic coding</a></li><li><a href="../writing.html">Articles</a></li><li><a href="../courses.html">Courses</a></li><li><a href="../publications.html">Publications</a></li><li><a href="../team.html">Team</a></li></ul></nav>
+    <nav class="f-col" aria-label="Data and reports"><h2>Data and reports</h2><ul><li><a href="../adoption.html">Adoption atlas</a></li><li><a href="../ranking.html">Ranking</a></li><li><a href="../effects.html">Effects</a></li><li><a href="../eu.html">EU guidelines</a></li><li><a href="../report2020.html">2020 report</a></li><li><a href="../automl-report2020.html">2020 AutoML report</a></li></ul></nav>
+  </div>
+</footer>
+</body>
+</html>

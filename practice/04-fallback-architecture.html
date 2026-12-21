@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+<title>Design Hierarchical Fallback Architectures for Resilient ML Inference · SE-ML</title>
+<meta name="description" content="Ensure ML systems degrade gracefully under uncertainty, failure, or out-of-distribution inputs rather than producing unreliable outputs.">
+<link rel="canonical" href="https://se-ml.github.io/practice/04-fallback-architecture.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Software Engineering for Machine Learning">
+<meta property="og:title" content="Design Hierarchical Fallback Architectures for Resilient ML Inference · SE-ML">
+<meta property="og:description" content="Ensure ML systems degrade gracefully under uncertainty, failure, or out-of-distribution inputs rather than producing unreliable outputs.">
+<meta property="og:url" content="https://se-ml.github.io/practice/04-fallback-architecture.html">
+<meta property="og:image" content="https://se-ml.github.io/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light">
+<script>document.documentElement.classList.add('js');try{if(sessionStorage.getItem('seml-rise'))document.documentElement.classList.add('risen');else sessionStorage.setItem('seml-rise','1')}catch(_){}try{var t=JSON.parse(localStorage.getItem('seml-read')||'{}');if(t.size)document.documentElement.style.setProperty('--rs',t.size);if(t.font)document.documentElement.dataset.font=t.font}catch(_){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Space+Grotesk:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="entry-pg">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="../index.html" aria-label="SE4ML home"><span class="wm" aria-hidden="true">se<span class="r">4</span><span class="m">ml</span></span></a>
+  <nav class="nav" aria-label="Main"><a href="../practices.html" aria-current="page">Engineering practices</a><a href="../patterns.html">Agentic coding</a><a href="../writing.html">Articles</a><a href="../courses.html">Courses</a><a href="../publications.html">Publications</a><a href="../team.html">Team</a></nav>
+  <div class="aa"><button class="aab" type="button" aria-expanded="false" aria-controls="aap" aria-label="Text settings">Aa</button>
+    <div class="aap" id="aap" hidden><div class="r"><span>Text size</span><span class="rseg"><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button></span></div>
+    <div class="r"><span>Body font</span><span class="rseg"><button type="button" data-font="serif">Serif</button><button type="button" data-font="sans">Sans</button></span></div></div></div>
+</header>
+<main id="main">
+
+<div class="reader wrap">
+<article class="entry-page">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="../practices.html">Engineering practices</a> / <a href="../practices.html#deployment">Deployment</a></nav>
+  <h1 style="view-transition-name:p-04-fallback-architecture">Design Hierarchical Fallback Architectures for Resilient ML Inference</h1>
+  <p class="facts">Alex Serban, Koen van der Blom, Joost Visser</p>
+  <p class="facts pfacts"><a class="step" href="04-user-feedback.html" aria-label="Previous practice: Collect and Incentivize User Feedback from Deployed Models" title="Collect and Incentivize User Feedback from Deployed Models">←</a><span class="pos">40 / 57</span><a class="step" href="04-observability.html" aria-label="Next practice: Build an ML Observability Infrastructure" title="Build an ML Observability Infrastructure">→</a><span class="dot" aria-hidden="true">·</span><a class="fl" href="../practices.html#deployment">Deployment</a><span class="dot" aria-hidden="true">·</span><a class="diff-link" href="../ranking.html" title="How the ranking works">Difficulty: <span class="diff" data-d="not ranked"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>not ranked</span></a></p>
+  <div class="intent key"><h2 class="lab">Intent</h2><p>Ensure ML systems degrade gracefully under uncertainty, failure, or out-of-distribution inputs rather than producing unreliable outputs.</p></div>
+  <div class="read"><h2 id="motivation">Motivation</h2>A deployed ML model will inevitably encounter inputs it cannot handle reliably, due to distribution shift, adversarial inputs, or edge cases not covered in training. Without a fallback strategy, these cases silently produce low-quality or harmful outputs. A hierarchical fallback architecture routes such cases to progressively safer alternatives, preserving system reliability without requiring a full rollback or manual intervention.<h2 id="applicability">Applicability</h2>Applicable to any production ML system operating in high-stakes or real-time contexts where model failures or low-confidence predictions carry non-trivial consequences.<h2 id="description">Description</h2><p>A hierarchical fallback architecture defines a cascade of models or strategies ordered from most capable to most reliable.
+When the primary model cannot produce a trustworthy output, the system falls back to the next level, a simpler, more constrained, or more interpretable alternative, rather than propagating an unreliable prediction downstream.</p>
+<p>This differs from <a href="../practice/04-rollback_models_prod.html">rollback</a>, which replaces a model across all future requests after detecting sustained degradation, and from <a href="../practice/04-shadow_models_prod.html">shadow deployment</a>, which tests a candidate model silently before promotion.
+Hierarchical fallback operates <em>within a single request</em>, in real time, as a resilience mechanism.</p>
+<h3>Design the Fallback Cascade</h3>
+<p>Structure the cascade as a sequence of increasingly conservative alternatives:</p>
+<ol>
+<li><strong>Primary model</strong>: the full, highest-performance model (e.g. a large neural network or LLM), used when inputs are within the expected distribution and confidence is high,</li>
+<li><strong>Intermediate fallback</strong>: a simpler or more constrained model (e.g. a smaller model, a feature-reduced variant, or a fine-tuned version with tighter scope) used when the primary model signals uncertainty,</li>
+<li><strong>Rule-based or deterministic fallback</strong>: a hand-crafted decision layer or lookup that handles the most common or highest-stakes cases with guaranteed, auditable behavior,</li>
+<li><strong>Abstention or human escalation</strong>: when no automated layer can produce a reliable output, the system abstains or routes the case to a human reviewer rather than guessing.</li>
+</ol>
+<h3>Define Confidence-Based Routing Criteria</h3>
+<p>Each level transition should be triggered by an explicit, measurable condition:</p>
+<ul>
+<li>prediction confidence falling below a defined threshold,</li>
+<li>input features falling outside the training distribution (out-of-distribution detection),</li>
+<li>output violating a known constraint (e.g. a physically impossible value, a policy-violating response).</li>
+</ul>
+<p>Routing logic should be implemented in traditional software, not delegated to the model itself, to ensure deterministic and auditable behavior.</p>
+<h3>Log All Fallback Events</h3>
+<p>Every fallback activation is a diagnostic signal.
+Log the triggering condition, the level activated, and the output produced.
+Monitor fallback rates over time; a rising rate indicates the primary model is drifting and the <a href="../practice/04-data-pipeline-feedback.html">automated retraining pipeline</a> should be engaged.</p>
+<h3>Keep Fallback Layers Tested and Maintained</h3>
+<p>Fallback layers are production code and carry production risk.
+They should be subject to the same testing, versioning, and review practices as the primary model.
+An untested fallback that activates under pressure is worse than no fallback at all.</p><h2 id="related">Related practices</h2><ul class="rel"><li><a href="04-rollback_models_prod.html"><span class="c">Deployment</span><span class="t">Enable Automatic Roll Backs for Production Models</span><span class="arr" aria-hidden="true">→</span></a></li><li><a href="04-shadow_models_prod.html"><span class="c">Deployment</span><span class="t">Enable Shadow Deployment</span><span class="arr" aria-hidden="true">→</span></a></li><li><a href="04-monitor_models_prod.html"><span class="c">Deployment</span><span class="t">Continuously Monitor the Behaviour of Deployed Models</span><span class="arr" aria-hidden="true">→</span></a></li><li><a href="04-dist_skew.html"><span class="c">Deployment</span><span class="t">Perform Checks to Detect Skew between Models</span><span class="arr" aria-hidden="true">→</span></a></li><li><a href="02-efficient-models.html"><span class="c">Training</span><span class="t">Use the Most Efficient Models and Optimise for Inference</span><span class="arr" aria-hidden="true">→</span></a></li></ul><h2 id="read-more">Read more</h2><ul>
+<li>
+<a href="https://doi.org/10.1145/3593013.3594071" rel="noopener">Hierarchical Fallback Architecture for High Risk Online Machine Learning Inference</a>
+</li>
+</ul>
+<br><br>
+<br><br></div>
+  <nav class="pn" aria-label="Previous and next practice"><a class="p" href="04-user-feedback.html"><span>Previous</span>Collect and Incentivize User Feedback from Deployed Models</a><a class="n" href="04-observability.html"><span>Next</span>Build an ML Observability Infrastructure</a></nav>
+  <section class="more-list" aria-labelledby="sib-h"><h2 id="sib-h">Deployment practices <span>10 of 13</span></h2><ol class="sib"><li><a href="04-auto_model_packaging.html"><span class="n">31</span>Automate Model Deployment</a></li><li><a href="04-shadow_models_prod.html"><span class="n">32</span>Enable Shadow Deployment</a></li><li><a href="04-monitor_models_prod.html"><span class="n">33</span>Continuously Monitor the Behaviour of Deployed Models</a></li><li><a href="04-dist_skew.html"><span class="n">34</span>Perform Checks to Detect Skew between Models</a></li><li><a href="04-rollback_models_prod.html"><span class="n">35</span>Enable Automatic Roll Backs for Production Models</a></li><li><a href="04-log_production.html"><span class="n">36</span>Log Production Predictions with the Model&#x27;s Version and Input Data</a></li><li><a href="04-audit_trails.html"><span class="n">37</span>Provide Audit Trails</a></li><li><a href="04-data-pipeline-feedback.html"><span class="n">38</span>Automate Feedback Loops Between Production Monitoring and Training Pipelines</a></li><li><a href="04-user-feedback.html"><span class="n">39</span>Collect and Incentivize User Feedback from Deployed Models</a></li><li aria-current="page"><a href="04-fallback-architecture.html"><span class="n">40</span>Design Hierarchical Fallback Architectures for Resilient ML Inference</a></li><li><a href="04-observability.html"><span class="n">41</span>Build an ML Observability Infrastructure</a></li><li><a href="04-guardrails.html"><span class="n">42</span>Apply Layered Guardrails to ML System Behaviour</a></li><li><a href="04-verification-layer.html"><span class="n">43</span>Use an Independent Verification Layer for ML Outputs</a></li></ol></section>
+</article>
+</div>
+<nav class="crail" aria-label="Contents"><ol><li><a href="#motivation">Motivation</a></li><li><a href="#applicability">Applicability</a></li><li><a href="#description">Description</a></li><li><a href="#related">Related practices</a></li><li><a href="#read-more">Read more</a></li></ol></nav>
+</main>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="f-id">
+      <a class="f-brand" href="../index.html"><span>Software Engineering for Machine Learning</span></a>
+      <p><a href="https://www.universiteitleiden.nl/en/science/computer-science" rel="noopener">Leiden Institute of Advanced Computer Science (LIACS),</a> The Netherlands</p>
+    </div>
+    <nav class="f-col" aria-label="Explore"><h2>Explore</h2><ul><li><a href="../practices.html">Engineering practices</a></li><li><a href="../patterns.html">Agentic coding</a></li><li><a href="../writing.html">Articles</a></li><li><a href="../courses.html">Courses</a></li><li><a href="../publications.html">Publications</a></li><li><a href="../team.html">Team</a></li></ul></nav>
+    <nav class="f-col" aria-label="Data and reports"><h2>Data and reports</h2><ul><li><a href="../adoption.html">Adoption atlas</a></li><li><a href="../ranking.html">Ranking</a></li><li><a href="../effects.html">Effects</a></li><li><a href="../eu.html">EU guidelines</a></li><li><a href="../report2020.html">2020 report</a></li><li><a href="../automl-report2020.html">2020 AutoML report</a></li></ul></nav>
+  </div>
+</footer>
+</body>
+</html>

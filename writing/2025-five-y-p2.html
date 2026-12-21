@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+<title>Insights into Recent Engineering Practices for Machine Learning · SE-ML</title>
+<meta name="description" content="An analysis of emerging ML engineering practices across five domains -- requirements engineering, architectural design, AutoML, data engineering, and Responsible AI -- examining new developments, persistent gaps, and their relation to established practice catalogues.">
+<link rel="canonical" href="https://se-ml.github.io/writing/2025-five-y-p2.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Software Engineering for Machine Learning">
+<meta property="og:title" content="Insights into Recent Engineering Practices for Machine Learning · SE-ML">
+<meta property="og:description" content="An analysis of emerging ML engineering practices across five domains -- requirements engineering, architectural design, AutoML, data engineering, and Responsible AI -- examining new developments, persistent gaps, and their relation to established practice catalogues.">
+<meta property="og:url" content="https://se-ml.github.io/writing/2025-five-y-p2.html">
+<meta property="og:image" content="https://se-ml.github.io/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light">
+<script>document.documentElement.classList.add('js');try{if(sessionStorage.getItem('seml-rise'))document.documentElement.classList.add('risen');else sessionStorage.setItem('seml-rise','1')}catch(_){}try{var t=JSON.parse(localStorage.getItem('seml-read')||'{}');if(t.size)document.documentElement.style.setProperty('--rs',t.size);if(t.font)document.documentElement.dataset.font=t.font}catch(_){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Space+Grotesk:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="reader-pg">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="../index.html" aria-label="SE4ML home"><span class="wm" aria-hidden="true">se<span class="r">4</span><span class="m">ml</span></span></a>
+  <nav class="nav" aria-label="Main"><a href="../practices.html">Engineering practices</a><a href="../patterns.html">Agentic coding</a><a href="../writing.html" aria-current="page">Articles</a><a href="../courses.html">Courses</a><a href="../publications.html">Publications</a><a href="../team.html">Team</a></nav>
+  <div class="aa"><button class="aab" type="button" aria-expanded="false" aria-controls="aap" aria-label="Text settings">Aa</button>
+    <div class="aap" id="aap" hidden><div class="r"><span>Text size</span><span class="rseg"><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button></span></div>
+    <div class="r"><span>Body font</span><span class="rseg"><button type="button" data-font="serif">Serif</button><button type="button" data-font="sans">Sans</button></span></div></div></div>
+</header>
+<main id="main">
+
+<div class="reader wrap article">
+  <div class="a-cover"><svg class="cover" viewBox="-110 22 540 132" role="img" aria-label="Cover figure: 5 domains for Insights into Recent Engineering Practices for Machine Learning"><rect x="-200" y="0" width="720" height="180" class="cv-bg"/><rect x="47.0" y="34" width="34" height="92" fill="none" stroke="var(--ink)" stroke-width="1.2"/><rect x="95.0" y="34" width="34" height="92" fill="none" stroke="var(--ink)" stroke-width="1.2"/><rect x="143.0" y="34" width="34" height="92" fill="none" stroke="var(--ink)" stroke-width="1.2"/><rect x="191.0" y="34" width="34" height="92" fill="none" stroke="var(--ink)" stroke-width="1.2"/><rect x="239.0" y="34" width="34" height="92" fill="var(--accent)" stroke="var(--ink)" stroke-width="1.2"/><text x="416" y="36" text-anchor="end" class="cv-t">PART 2 / 5</text><rect x="373" y="42" width="7" height="2" fill="var(--muted)"/><rect x="382" y="42" width="7" height="2" fill="var(--accent)"/><rect x="391" y="42" width="7" height="2" fill="var(--muted)"/><rect x="400" y="42" width="7" height="2" fill="var(--muted)"/><rect x="409" y="42" width="7" height="2" fill="var(--muted)"/></svg></div>
+  <article>
+    <div class="blk head-blk">
+      <header class="a-h">
+        <h1>Insights into Recent Engineering Practices for Machine Learning</h1>
+        <p class="facts">June 29, 2025 •
+      Alex Serban · 5 min read</p>
+        <nav class="sstrip" aria-label="Series: ML engineering in recent years">
+  <p class="sstrip-h">This article is part 2 of 5 in the series <a href="../writing.html#s-recent-years">ML engineering in recent years</a>.</p>
+  <ol><li><a href="2025-five-y.html"><span class="pl">Part 1</span><span class="t">Machine Learning Engineering Practices in Recent Years: Trends and Challenges</span></a></li><li><a href="2025-five-y-p2.html" aria-current="page"><span class="pl">Part 2</span><span class="t">Insights into Recent Engineering Practices for Machine Learning</span></a></li><li><a href="2025-mlops.html"><span class="pl">Part 3</span><span class="t">Insights into Recent MLOps practices</span></a></li><li><a href="2025-agentic.html"><span class="pl">Part 4</span><span class="t">Engineering LLM-Based Agentic Systems</span></a></li><li><a href="2025-quality.html"><span class="pl">Part 5</span><span class="t">Quality Attributes for ML-Enabled Systems: A Research Synthesis</span></a></li></ol>
+</nav>
+      </header>
+    </div>
+    <div class="read prose"><p>In our recent exploration of the <a href="../writing/2025-five-y.html">latest trends in ML engineering best practices</a>, we identified five key areas of focus.
+In this article, we zoom in on the first of these areas: engineering practices for ML and Responsible ML/AI (RAI).</p>
+<p>This article is the second in a series aimed at exploring recent advancements in ML engineering best practices, highlighting emerging challenges, and discussing under-represented topics.
+The current analysis introduces new practices across five domains: requirements engineering, architecture design, AutoML, data engineering, and responsible ML/AI, and discusses them in relation to the current <a href="../practices.html">catalogue of practices</a>.</p>
+<p>We find that while progress has been made in some areas — particularly around RAI — other domains like data engineering remain comparatively underdeveloped.
+Furthermore, despite increased attention to the unique challenges of ML systems, many practices are still adaptations of traditional software engineering practices rather than novel solutions.</p>
+<h2 id="requirements-engineering">Requirements Engineering</h2>
+<p>Requirements engineering emerged as one of the most discussed topics within the recent <a href="../writing/2025-five-y.html">engineering practices for ML</a>.
+However, it is notably absent from the current <a href="../practices.html">catalogue of practices</a>, which tends to focus more on the development and operation of ML-based systems.</p>
+<p>We observe that incorporating ML components has not fundamentally changed the core processes of requirements elicitation and modeling.
+These processes still rely on established techniques such as interviews, card sorting, and focus groups for elicitation, as well as frameworks like STRIDE, data flow diagrams, and Goal-Oriented Requirements Engineering (GORE) for modeling [90, 93].</p>
+<p>Nevertheless, ML introduces a more dynamic process, incorporating broader constraints related to RAI and emerging topics like compliance to upcoming regulations.
+The primary challenge here lies in specifying concrete requirements upfront, as it is difficult to predict algorithm performance based on available data, or estimate and measure RAI requirements such as degrees of explainability or interpretability upfront [90].
+This uncertainty mandates iterative and adaptive approaches to requirements engineering.</p>
+<p>Some emerging practices aim to address these challenges.
+For example, developing user personas tailored to RAI helps align ML systems with ethical expectations [34]. Additionally, writing ethical user stories, eliciting uncertainty levels, and defining clear data requirements — such as data volume, sources, and handling protocols — are considered critical for RAI [90].
+A pyramidal model proposed in [78] emphasizes the need for requirements to drive ethical and technical considerations across the entire ML lifecycle, from data curation to deployment. Despite these advancements, the literature highlights a lack of actionable, novel methods, with ethical user stories and RAI-focused personas being notable but still limited contributions [90].</p>
+<h2 id="architectural-design">Architectural Design</h2>
+<p>Architectural design is another area where the current catalogue is lacking (despite our previous exploration of <a href="../publications.html">architectural tactics for ML-based systems</a>), but which has received more interest recently.
+The literature reveals the development of new architectural pattern catalogues, which include novel patterns such as encapsulating ML components within traditional rule-based safeguards, together with more traditional architectural patterns that are adapted for ML [82].
+These designs often employ a layered structure to separate concerns related to ML-based components or integrate and deploy multi-model systems via vertical or horizontal services, facilitating sequential or parallel model processing [82].</p>
+<p>Additionally, novel architectures like hierarchical fallback mechanisms improve system resilience by allowing systems to switch to alternative models or strategies in the event of failures [21].
+Nevertheless, there remains significant room for improvement in this domain, particularly as ML systems have evolved from just integrating ML-based components to increasingly relying on ML-driven processes or agents [29].</p>
+<h2 id="automl">AutoML</h2>
+<p>As discussed in the <a href="../writing/2025-five-y.html">introductory article</a>, AutoML practices remain under-studied despite their potential to automatically optimise various stages of the ML pipeline.
+Recent literature provides guidelines on scheduling and executing AutoML jobs, complementing general <a href="../practice/02-auto_hyperparams.html">AutoML practices</a> by providing structured processes for automation [63].
+For example, this involves explicitly modeling pipelines and loops for scheduling and evaluating multiple configurations, as well as acquiring and analyzing metadata [63].
+Furthermore, automatically adapting model parameters in training loops, such as adjusting the learning rate or dynamically chosen parameters, adds structure to the AutoML processes [63].</p>
+<p>Additionally, practices that leverage AutoML to improve fairness without compromising performance are presented. For example, by prioritising equitable outcomes for population groups and sub-groups through automated hyper-parameter tuning or model selection [70].</p>
+<p>Nevertheless, there is still significant potential for improvement in AutoML practices, particularly in expanding capabilities beyond hyperparameter tuning.
+Future practices could focus on addressing automatic data quality evaluation and selection (especially for large datasets) or leveraging AutoML for MLOps, such as using AutoML for monitoring and model deployment or replacement.
+Furthermore, employing AutoML for compliance purposes could further improve its utility and integration into broader workflows.</p>
+<h2 id="data-engineering">Data Engineering</h2>
+<p>Data engineering has also been identified as an under-studied topic, despite its importance to developing robust ML systems.
+Recent literature investigates data collection objectives, by introducing a data requirements goal model, which ensures data is collected systematically to meet overall system objectives [13].</p>
+<p>Conversely, data quality anti-patterns, such as missing values, schema violations, imbalanced class distributions, or label overlaps, highlight common pitfalls that impact model performance [36].
+Best practices in this area include checking the ratio of rows to columns in tabular data, verifying data distributions, and addressing label-related issues to ensure robust data pipelines [36].
+These practices complement the more general practice on <a href="../practice/01-input-data-complete.html">input data validation</a> from the existing catalogue.</p>
+<p>A notable gap persists in data engineering practices, particularly concerning the engineering of scalable data pipelines.</p>
+<h2 id="responsible-ml-ai-rai">Responsible ML/AI (RAI)</h2>
+<p>Practices for RAI components were the most prevalent, which is encouraging given the recent emphasis on ethical considerations and compliance with upcoming legislation.</p>
+<p>Comprehensive catalogues of fairness-aware practices that span the ML lifecycle, from fair data balancing and multitask learning to maximize minority group representation, to fairness regularization, hyper-parameter tuning, and post-training calibration have been proposed [35].
+These practices highlight that fairness spans multiple concerns across the Data and Training practices, and can be integrated across many practices from the existing catalogue.</p>
+<p>Beyond fairness, a RAI pattern catalogue addresses broader concerns, including industrial-level governance, leadership commitment to RAI, and the establishment of ethics committees [95].
+Standardized reporting and advanced risk management, such as failure mode and effects analysis, are particularly promising for developing responsible-by-design systems.
+These patterns extend to organizational and team-level practices, ensuring RAI principles are embedded throughout the development process.</p>
+<p>Embedding explainability into ML artifacts is critical for transparency, with techniques like summary plots, or dependence plots providing insights into feature importance and model behavior [69].</p>
+<p>Nevertheless, fairness practices prove to be context-dependent, as operational domains significantly impact their effectiveness, making it still challenging to abstract and recommend universal solutions [12].</p>
+<h2 id="conclusions">Conclusions</h2>
+<p>Our review of recent practices in ML engineering highlights both encouraging progress and persistent gaps.
+While domains like RAI have seen the development of comprehensive practice catalogues, other critical areas — particularly requirements engineering, AutoML, or data engineering — remain less mature, with many practices still emerging or lacking actionable guidance.</p>
+<p>The inherently dynamic and uncertain nature of ML continues to challenge traditional engineering approaches, especially in specifying requirements, designing resilient architectures, and ensuring data quality at scale.
+Moving forward, there is a clear need for more systematic, ML-specific engineering practices that go beyond adaptations of classical software development methods.</p>
+<p>Broader empirical validation across different domains is also necessary, in order to bring evidence regarding how well these practices generalize across different industries, scales, and ML application domains.</p>
+<h2 id="notes">Notes</h2>
+<p>The reference notation is based on the references available <a href="../writing/2025-five-y.html">in this article</a>.</p></div>
+    <nav class="pn series-pn" aria-label="Previous and next part"><a class="p" href="2025-five-y.html"><span>Part 1 · previous</span>Machine Learning Engineering Practices in Recent Years: Trends and Challenges</a><a class="n" href="2025-mlops.html"><span>Part 3 · next</span>Insights into Recent MLOps practices</a></nav>
+  </article>
+</div>
+<nav class="crail" aria-label="Contents"><ol><li><a href="#requirements-engineering">Requirements Engineering</a></li><li><a href="#architectural-design">Architectural Design</a></li><li><a href="#automl">AutoML</a></li><li><a href="#data-engineering">Data Engineering</a></li><li><a href="#responsible-ml-ai-rai">Responsible ML/AI (RAI)</a></li><li><a href="#conclusions">Conclusions</a></li><li><a href="#notes">Notes</a></li></ol></nav>
+</main>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="f-id">
+      <a class="f-brand" href="../index.html"><span>Software Engineering for Machine Learning</span></a>
+      <p><a href="https://www.universiteitleiden.nl/en/science/computer-science" rel="noopener">Leiden Institute of Advanced Computer Science (LIACS),</a> The Netherlands</p>
+    </div>
+    <nav class="f-col" aria-label="Explore"><h2>Explore</h2><ul><li><a href="../practices.html">Engineering practices</a></li><li><a href="../patterns.html">Agentic coding</a></li><li><a href="../writing.html">Articles</a></li><li><a href="../courses.html">Courses</a></li><li><a href="../publications.html">Publications</a></li><li><a href="../team.html">Team</a></li></ul></nav>
+    <nav class="f-col" aria-label="Data and reports"><h2>Data and reports</h2><ul><li><a href="../adoption.html">Adoption atlas</a></li><li><a href="../ranking.html">Ranking</a></li><li><a href="../effects.html">Effects</a></li><li><a href="../eu.html">EU guidelines</a></li><li><a href="../report2020.html">2020 report</a></li><li><a href="../automl-report2020.html">2020 AutoML report</a></li></ul></nav>
+  </div>
+</footer>
+</body>
+</html>

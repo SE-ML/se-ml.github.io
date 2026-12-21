@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+<title>Specify Responsible AI Requirements Before Development Begins · SE-ML</title>
+<meta name="description" content="Surface ethical, fairness, and accountability constraints early, before design decisions make them costly to address.">
+<link rel="canonical" href="https://se-ml.github.io/practice/06-rai-requirements.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Software Engineering for Machine Learning">
+<meta property="og:title" content="Specify Responsible AI Requirements Before Development Begins · SE-ML">
+<meta property="og:description" content="Surface ethical, fairness, and accountability constraints early, before design decisions make them costly to address.">
+<meta property="og:url" content="https://se-ml.github.io/practice/06-rai-requirements.html">
+<meta property="og:image" content="https://se-ml.github.io/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light">
+<script>document.documentElement.classList.add('js');try{if(sessionStorage.getItem('seml-rise'))document.documentElement.classList.add('risen');else sessionStorage.setItem('seml-rise','1')}catch(_){}try{var t=JSON.parse(localStorage.getItem('seml-read')||'{}');if(t.size)document.documentElement.style.setProperty('--rs',t.size);if(t.font)document.documentElement.dataset.font=t.font}catch(_){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Space+Grotesk:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="entry-pg">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="../index.html" aria-label="SE4ML home"><span class="wm" aria-hidden="true">se<span class="r">4</span><span class="m">ml</span></span></a>
+  <nav class="nav" aria-label="Main"><a href="../practices.html" aria-current="page">Engineering practices</a><a href="../patterns.html">Agentic coding</a><a href="../writing.html">Articles</a><a href="../courses.html">Courses</a><a href="../publications.html">Publications</a><a href="../team.html">Team</a></nav>
+  <div class="aa"><button class="aab" type="button" aria-expanded="false" aria-controls="aap" aria-label="Text settings">Aa</button>
+    <div class="aap" id="aap" hidden><div class="r"><span>Text size</span><span class="rseg"><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button></span></div>
+    <div class="r"><span>Body font</span><span class="rseg"><button type="button" data-font="serif">Serif</button><button type="button" data-font="sans">Sans</button></span></div></div></div>
+</header>
+<main id="main">
+
+<div class="reader wrap">
+<article class="entry-page">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="../practices.html">Engineering practices</a> / <a href="../practices.html#governance">Governance</a></nav>
+  <h1 style="view-transition-name:p-06-rai-requirements">Specify Responsible AI Requirements Before Development Begins</h1>
+  <p class="facts">Alex Serban, Koen van der Blom, Joost Visser</p>
+  <p class="facts pfacts"><a class="step" href="06-audits.html" aria-label="Previous practice: Have Your Application Audited" title="Have Your Application Audited">←</a><span class="pos">55 / 57</span><a class="step" href="06-rai-governance.html" aria-label="Next practice: Establish Organizational Structures for Responsible AI Governance" title="Establish Organizational Structures for Responsible AI Governance">→</a><span class="dot" aria-hidden="true">·</span><a class="fl" href="../practices.html#governance">Governance</a><span class="dot" aria-hidden="true">·</span><a class="diff-link" href="../ranking.html" title="How the ranking works">Difficulty: <span class="diff" data-d="not ranked"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>not ranked</span></a></p>
+  <div class="intent key"><h2 class="lab">Intent</h2><p>Surface ethical, fairness, and accountability constraints early, before design decisions make them costly to address.</p></div>
+  <div class="read"><h2 id="motivation">Motivation</h2>ML introduces unique requirements challenges; algorithm performance cannot be fully predicted upfront, and RAI concerns such as fairness, explainability, and privacy are difficult to specify as precise functional requirements. If not captured early, these constraints are discovered late, retrofitted awkwardly, or ignored entirely.<h2 id="applicability">Applicability</h2>Any ML application that processes personal data, makes decisions affecting individuals or groups, or operates in a regulated domain.<h2 id="description">Description</h2><p>Traditional requirements engineering techniques, such as interviews, focus groups, and card sorting, remain valid for ML systems, but they need to be extended to capture the ethical and responsible AI (RAI) dimensions that ML introduces.
+Because many RAI properties (e.g. degree of explainability, fairness across subgroups) are difficult to measure or predict before a model is trained, requirements must be treated as evolving artifacts, revisited iteratively throughout development rather than frozen at the start.</p>
+<h3>Write Ethical User Stories</h3>
+<p>Extend standard user stories to explicitly capture RAI expectations.
+For each user-facing ML decision, ask: who could be harmed by a wrong prediction? What would a fair or explainable outcome look like for this user?
+For example: <em>“As a loan applicant from a historically under-served group, I expect the model’s decision to be explainable and free from proxy discrimination.”</em>
+These stories make implicit ethical assumptions visible and debatable before implementation begins.</p>
+<h3>Develop RAI Personas</h3>
+<p>Alongside standard user personas, create personas that represent vulnerable, minority, or adversarially affected user groups.
+RAI personas foreground how the system may fail specific populations and anchor fairness requirements to concrete human contexts rather than abstract metrics.
+For example, a persona representing a non-native speaker in an automated hiring system surfaces requirements around language bias that a generic persona would miss.</p>
+<h3>Define Data Requirements Explicitly</h3>
+<p>ML requirements are inseparable from data requirements.
+Before collection begins, specify:</p>
+<ul>
+<li>the data volume and diversity needed to cover all relevant population subgroups,</li>
+<li>the data sources and their known limitations or biases,</li>
+<li>privacy and sensitivity constraints on what data may be collected and retained,</li>
+<li>the labeling protocol and acceptable sources of ground truth.</li>
+</ul>
+<p>This prevents discovering fundamental data incompatibilities after significant collection effort.</p>
+<h3>Embrace Iterative Refinement</h3>
+<p>Accept that RAI requirements will be incomplete at the start.
+As model behavior becomes observable during development, requirements should be revisited and updated.
+Treat the initial specification as a hypothesis to be validated, not a contract to be executed.
+Track changes to RAI requirements with the same rigor as changes to functional requirements.</p><h2 id="related">Related practices</h2><ul class="rel"><li><a href="06-responsible_ml_ai.html"><span class="c">Governance</span><span class="t">Enforce Fairness and Privacy</span><span class="arr" aria-hidden="true">→</span></a></li><li><a href="06-risk.html"><span class="c">Governance</span><span class="t">Perform Risk Assessments</span><span class="arr" aria-hidden="true">→</span></a></li><li><a href="01-social_bias.html"><span class="c">Data</span><span class="t">Test for Social Bias in Training Data</span><span class="arr" aria-hidden="true">→</span></a></li><li><a href="01-discriminatory_attributes.html"><span class="c">Data</span><span class="t">Prevent Discriminatory Data Attributes Used As Model Features</span><span class="arr" aria-hidden="true">→</span></a></li><li><a href="01-privacy_ml.html"><span class="c">Data</span><span class="t">Use Privacy-Preserving Machine Learning Techniques</span><span class="arr" aria-hidden="true">→</span></a></li><li><a href="01-input-data-complete.html"><span class="c">Data</span><span class="t">Check that Input Data is Complete, Balanced and Well Distributed</span><span class="arr" aria-hidden="true">→</span></a></li></ul><h2 id="read-more">Read more</h2><ul>
+<li>
+<a href="https://ec.europa.eu/digital-single-market/en/news/ethics-guidelines-trustworthy-ai" rel="noopener">Ethics Guidelines for Trustworthy AI</a>
+</li>
+<li>
+<a href="https://doi.org/10.1109/REW53955.2021.00021" rel="noopener">Requirements Engineering for Machine Learning: A Review and Reflection</a>
+</li>
+</ul>
+<br><br>
+<br><br></div>
+  <nav class="pn" aria-label="Previous and next practice"><a class="p" href="06-audits.html"><span>Previous</span>Have Your Application Audited</a><a class="n" href="06-rai-governance.html"><span>Next</span>Establish Organizational Structures for Responsible AI Governance</a></nav>
+  <section class="more-list" aria-labelledby="sib-h"><h2 id="sib-h">Governance practices <span>8 of 10</span></h2><ol class="sib"><li><a href="06-code_conduct.html"><span class="n">48</span>Establish Responsible AI Values</a></li><li><a href="06-risk.html"><span class="n">49</span>Perform Risk Assessments</a></li><li><a href="06-responsible_ml_ai.html"><span class="n">50</span>Enforce Fairness and Privacy</a></li><li><a href="06-alert.html"><span class="n">51</span>Inform Users on Machine Learning Usage</a></li><li><a href="06-explainable.html"><span class="n">52</span>Explain Results and Decisions to Users</a></li><li><a href="06-concerns.html"><span class="n">53</span>Provide Safe Channels to Raise Concerns</a></li><li><a href="06-audits.html"><span class="n">54</span>Have Your Application Audited</a></li><li aria-current="page"><a href="06-rai-requirements.html"><span class="n">55</span>Specify Responsible AI Requirements Before Development Begins</a></li><li><a href="06-rai-governance.html"><span class="n">56</span>Establish Organizational Structures for Responsible AI Governance</a></li><li><a href="06-inference-cost.html"><span class="n">57</span>Track and Govern AI Inference Costs</a></li></ol></section>
+</article>
+</div>
+<nav class="crail" aria-label="Contents"><ol><li><a href="#motivation">Motivation</a></li><li><a href="#applicability">Applicability</a></li><li><a href="#description">Description</a></li><li><a href="#related">Related practices</a></li><li><a href="#read-more">Read more</a></li></ol></nav>
+</main>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="f-id">
+      <a class="f-brand" href="../index.html"><span>Software Engineering for Machine Learning</span></a>
+      <p><a href="https://www.universiteitleiden.nl/en/science/computer-science" rel="noopener">Leiden Institute of Advanced Computer Science (LIACS),</a> The Netherlands</p>
+    </div>
+    <nav class="f-col" aria-label="Explore"><h2>Explore</h2><ul><li><a href="../practices.html">Engineering practices</a></li><li><a href="../patterns.html">Agentic coding</a></li><li><a href="../writing.html">Articles</a></li><li><a href="../courses.html">Courses</a></li><li><a href="../publications.html">Publications</a></li><li><a href="../team.html">Team</a></li></ul></nav>
+    <nav class="f-col" aria-label="Data and reports"><h2>Data and reports</h2><ul><li><a href="../adoption.html">Adoption atlas</a></li><li><a href="../ranking.html">Ranking</a></li><li><a href="../effects.html">Effects</a></li><li><a href="../eu.html">EU guidelines</a></li><li><a href="../report2020.html">2020 report</a></li><li><a href="../automl-report2020.html">2020 AutoML report</a></li></ul></nav>
+  </div>
+</footer>
+</body>
+</html>

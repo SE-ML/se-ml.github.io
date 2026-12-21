@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+<title>Incremental Execution · SE-ML</title>
+<meta name="description" content="Carry out one approved task at a time with immediate verification and checkpointing rather than in large agent-issued batches.">
+<link rel="canonical" href="https://se-ml.github.io/pattern/04-incremental-execution.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Software Engineering for Machine Learning">
+<meta property="og:title" content="Incremental Execution · SE-ML">
+<meta property="og:description" content="Carry out one approved task at a time with immediate verification and checkpointing rather than in large agent-issued batches.">
+<meta property="og:url" content="https://se-ml.github.io/pattern/04-incremental-execution.html">
+<meta property="og:image" content="https://se-ml.github.io/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light">
+<script>document.documentElement.classList.add('js');try{if(sessionStorage.getItem('seml-rise'))document.documentElement.classList.add('risen');else sessionStorage.setItem('seml-rise','1')}catch(_){}try{var t=JSON.parse(localStorage.getItem('seml-read')||'{}');if(t.size)document.documentElement.style.setProperty('--rs',t.size);if(t.font)document.documentElement.dataset.font=t.font}catch(_){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Space+Grotesk:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="entry-pg">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="../index.html" aria-label="SE4ML home"><span class="wm" aria-hidden="true">se<span class="r">4</span><span class="m">ml</span></span></a>
+  <nav class="nav" aria-label="Main"><a href="../practices.html">Engineering practices</a><a href="../patterns.html" aria-current="page">Agentic coding</a><a href="../writing.html">Articles</a><a href="../courses.html">Courses</a><a href="../publications.html">Publications</a><a href="../team.html">Team</a></nav>
+  <div class="aa"><button class="aab" type="button" aria-expanded="false" aria-controls="aap" aria-label="Text settings">Aa</button>
+    <div class="aap" id="aap" hidden><div class="r"><span>Text size</span><span class="rseg"><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button></span></div>
+    <div class="r"><span>Body font</span><span class="rseg"><button type="button" data-font="serif">Serif</button><button type="button" data-font="sans">Sans</button></span></div></div></div>
+</header>
+<main id="main">
+
+<div class="reader wrap">
+<article class="entry-page">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="../patterns.html">Agentic coding</a></nav>
+  <ol class="stepper" aria-label="The nine patterns"><li><a href="01-agent-assisted-discovery.html" title="Agent-Assisted Discovery"><span class="vh">1. Agent-Assisted Discovery</span><span aria-hidden="true">1</span></a></li><li><a href="02-specification-driven-dev.html" title="Specification-Driven Development"><span class="vh">2. Specification-Driven Development</span><span aria-hidden="true">2</span></a></li><li><a href="03-plan-driven-task-decomposition.html" title="Plan-Driven Task Decomposition"><span class="vh">3. Plan-Driven Task Decomposition</span><span aria-hidden="true">3</span></a></li><li><a href="04-incremental-execution.html" aria-current="page" title="Incremental Execution"><span class="vh">4. Incremental Execution</span><span aria-hidden="true">4</span></a></li><li><a href="05-role-based-development.html" title="Role-Based Development &amp; Subagents"><span class="vh">5. Role-Based Development &amp; Subagents</span><span aria-hidden="true">5</span></a></li><li><a href="06-memory-context-management.html" title="Memory &amp; Context Management"><span class="vh">6. Memory &amp; Context Management</span><span aria-hidden="true">6</span></a></li><li><a href="07-verification-first.html" title="Verification-First Engineering"><span class="vh">7. Verification-First Engineering</span><span aria-hidden="true">7</span></a></li><li><a href="08-rollback-reversibility.html" title="Rollback &amp; Reversibility"><span class="vh">8. Rollback &amp; Reversibility</span><span aria-hidden="true">8</span></a></li><li><a href="09-cleanup-hygiene.html" title="Cleanup &amp; Hygiene"><span class="vh">9. Cleanup &amp; Hygiene</span><span aria-hidden="true">9</span></a></li></ol>
+  <h1 style="view-transition-name:a-04-incremental-execution">Incremental Execution</h1>
+  <p class="facts">May 25, 2026 • Alex Serban</p>
+  <p class="facts">4 / 9 · Small-step implementation and local validation</p>
+  <div class="intent key"><h2 class="lab">Intent</h2><p>Carry out one approved task at a time with immediate verification and checkpointing rather than in large agent-issued batches.</p></div>
+  <div class="pair">
+    <div><h2>Correct Use</h2>Prefer one coherent slice at a time, validate immediately, and move forward only from a known-good state.</div>
+    <div class="skip-side"><h2>Failure Mode If Skipped</h2>A single session creates an entangled change set whose internal assumptions cannot be isolated or tested cheaply.</div>
+  </div>
+  <div class="read">
+    <h2 id="problem">Problem</h2>Large agent-issued changes are hard to inspect, validate, and unwind. Errors introduced early are often discovered only after later steps depend on them.
+    <h2 id="pattern">Pattern</h2>Execute in small, independently verifiable units. Each step should have a narrow scope, an explicit validation action, and a clear stopping point. Reliability tends to decay as edit breadth increases.
+    <h2 id="rationale">Rationale</h2>
+<p>Agents can produce many plausible edits quickly, but the ease of generation does not reduce the cost of inspection, validation, or recovery. When changes are issued in large batches, several problems tend to appear at once:</p>
+<ul>
+<li>Verification becomes slower and less discriminating</li>
+<li>Errors compound across multiple files and steps</li>
+<li>Rollback becomes more expensive</li>
+<li>The source of failure becomes harder to localize</li>
+</ul>
+<p>The practical issue is not only that large changes contain more code. It is that later edits often depend on earlier ones. By the time a defect is noticed, the session may already have built additional assumptions on top of it.</p>
+<p>This pattern assumes that task decomposition has already happened. Its concern is not how the work is partitioned into tasks, but how each approved task is carried out safely.</p>
+<h2 id="how-to-apply-the-pattern">How to Apply the Pattern</h2>
+<p>Execute the approved plan one logical step at a time. Each step should identify what is being changed, how success will be checked, and where execution should pause before continuing.</p>
+<p>In practice, this usually means:</p>
+<ol>
+<li>Select the next approved task from the plan.</li>
+<li>Limit execution to that single slice of work.</li>
+<li>Run the defined verification action immediately.</li>
+<li>Commit or checkpoint the known-good state.</li>
+<li>Continue only after the current step is verified.</li>
+</ol>
+<p>The goal is not to maximize the number of steps. It is to make each step small enough that failure can be detected, explained, and reversed cheaply.</p>
+<p>Pattern 4 governs execution cadence. Pattern 5 governs role separation and handoff. They often compose, but they answer different questions.</p>
+<h2 id="step-template">Step Template</h2>
+<pre tabindex="0"><code>STEP 1: [Action]
+Files: [affected files]
+Verify: [how to confirm success]
+Rollback: [how to undo if needed]
+STEP 2: [Action]
+Files: [affected files]
+Verify: [how to confirm success]
+Rollback: [how to undo if needed]
+</code></pre>
+<h2 id="supporting-practices">Supporting Practices</h2>
+<h3>Keep Verification Between Steps</h3>
+<h4>Verification Cadence</h4>
+<pre tabindex="0"><code>┌─────────┐ ┌─────────┐ ┌─────────┐ ┌─────────┐
+│ Step 1 ───▶ Verify ───▶ Commit ───▶ Step 2 ───▶ ...
+└─────────┘ └─────────┘ └─────────┘ └─────────┘
+│
+▼ (if fail)
+┌─────────┐
+│Rollback │
+└─────────┘
+</code></pre>
+<p>This cadence is the operational core of the pattern: execute, verify, and only then continue.</p>
+<h3>Pair the Pattern with TDD When Appropriate</h3>
+<h4>TDD Step Cadence</h4>
+<p>Incremental execution pairs naturally with test-driven development. Each implementation step follows this sequence:</p>
+<pre tabindex="0"><code>1. Write the failing test
+2. Run it to verify it fails (confirm the test is meaningful)
+3. Implement the minimal code to make the test pass
+4. Run the tests to verify they pass
+5. Commit
+</code></pre>
+<p>As a rule of thumb, each step should be small enough to complete and verify quickly. If a step becomes large, split it further.</p>
+<p>Where task decomposition, dependency order, or task-scoped context remain unclear, return to the planning step rather than improvising a broader execution step.</p>
+<h2 id="practices">Practices</h2>
+<ul>
+<li>Ask for one coherent change at a time</li>
+<li>Verify after each change before proceeding</li>
+<li>Commit frequently at working states</li>
+<li>Keep each step small enough to review quickly</li>
+<li>Return to the plan when execution reveals that a task is too large or poorly bounded</li>
+<li>State clearly that execution should pause when the approved task boundary becomes unclear</li>
+</ul>
+<h2 id="anti-patterns">Anti-patterns</h2>
+<ul>
+<li>Requests to implement an entire feature in one step</li>
+<li>Multiple unrelated changes in one request</li>
+<li>Skipping verification between steps</li>
+<li>Steps that modify many files at once</li>
+<li>Steps without a defined verification action</li>
+<li>Skipping the failing-test step</li>
+</ul>
+<h2 id="indicators">Indicators</h2>
+<ul>
+<li>Average size of each implementation step or diff</li>
+<li>Time between selecting a task and running its first verification step</li>
+<li>Time needed to identify the source of a regression</li>
+<li>Frequency of successful rollback to the previous known-good state</li>
+</ul>
+<br><br>
+<br><br>
+  </div>
+  <nav class="pn" aria-label="Previous and next pattern"><a class="p" href="03-plan-driven-task-decomposition.html"><span>Previous</span>Plan-Driven Task Decomposition</a><a class="n" href="05-role-based-development.html"><span>Next</span>Role-Based Development &amp; Subagents</a></nav>
+</article>
+</div>
+<nav class="crail" aria-label="Contents"><ol><li><a href="#problem">Problem</a></li><li><a href="#pattern">Pattern</a></li><li><a href="#rationale">Rationale</a></li><li><a href="#how-to-apply-the-pattern">How to Apply the Pattern</a></li><li><a href="#step-template">Step Template</a></li><li><a href="#supporting-practices">Supporting Practices</a></li><li><a href="#practices">Practices</a></li><li><a href="#anti-patterns">Anti-patterns</a></li><li><a href="#indicators">Indicators</a></li></ol></nav>
+</main>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="f-id">
+      <a class="f-brand" href="../index.html"><span>Software Engineering for Machine Learning</span></a>
+      <p><a href="https://www.universiteitleiden.nl/en/science/computer-science" rel="noopener">Leiden Institute of Advanced Computer Science (LIACS),</a> The Netherlands</p>
+    </div>
+    <nav class="f-col" aria-label="Explore"><h2>Explore</h2><ul><li><a href="../practices.html">Engineering practices</a></li><li><a href="../patterns.html">Agentic coding</a></li><li><a href="../writing.html">Articles</a></li><li><a href="../courses.html">Courses</a></li><li><a href="../publications.html">Publications</a></li><li><a href="../team.html">Team</a></li></ul></nav>
+    <nav class="f-col" aria-label="Data and reports"><h2>Data and reports</h2><ul><li><a href="../adoption.html">Adoption atlas</a></li><li><a href="../ranking.html">Ranking</a></li><li><a href="../effects.html">Effects</a></li><li><a href="../eu.html">EU guidelines</a></li><li><a href="../report2020.html">2020 report</a></li><li><a href="../automl-report2020.html">2020 AutoML report</a></li></ul></nav>
+  </div>
+</footer>
+</body>
+</html>

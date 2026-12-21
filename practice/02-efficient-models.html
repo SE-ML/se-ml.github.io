@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+<title>Use the Most Efficient Models and Optimise for Inference · SE-ML</title>
+<meta name="description" content="Avoid overparametrised or energy-inefficient models, and minimise computational cost across the full model lifecycle, from training to large-scale inference.">
+<link rel="canonical" href="https://se-ml.github.io/practice/02-efficient-models.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Software Engineering for Machine Learning">
+<meta property="og:title" content="Use the Most Efficient Models and Optimise for Inference · SE-ML">
+<meta property="og:description" content="Avoid overparametrised or energy-inefficient models, and minimise computational cost across the full model lifecycle, from training to large-scale inference.">
+<meta property="og:url" content="https://se-ml.github.io/practice/02-efficient-models.html">
+<meta property="og:image" content="https://se-ml.github.io/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light">
+<script>document.documentElement.classList.add('js');try{if(sessionStorage.getItem('seml-rise'))document.documentElement.classList.add('risen');else sessionStorage.setItem('seml-rise','1')}catch(_){}try{var t=JSON.parse(localStorage.getItem('seml-read')||'{}');if(t.size)document.documentElement.style.setProperty('--rs',t.size);if(t.font)document.documentElement.dataset.font=t.font}catch(_){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Space+Grotesk:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="entry-pg">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="../index.html" aria-label="SE4ML home"><span class="wm" aria-hidden="true">se<span class="r">4</span><span class="m">ml</span></span></a>
+  <nav class="nav" aria-label="Main"><a href="../practices.html" aria-current="page">Engineering practices</a><a href="../patterns.html">Agentic coding</a><a href="../writing.html">Articles</a><a href="../courses.html">Courses</a><a href="../publications.html">Publications</a><a href="../team.html">Team</a></nav>
+  <div class="aa"><button class="aab" type="button" aria-expanded="false" aria-controls="aap" aria-label="Text settings">Aa</button>
+    <div class="aap" id="aap" hidden><div class="r"><span>Text size</span><span class="rseg"><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button></span></div>
+    <div class="r"><span>Body font</span><span class="rseg"><button type="button" data-font="serif">Serif</button><button type="button" data-font="sans">Sans</button></span></div></div></div>
+</header>
+<main id="main">
+
+<div class="reader wrap">
+<article class="entry-page">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="../practices.html">Engineering practices</a> / <a href="../practices.html#training">Training</a></nav>
+  <h1 style="view-transition-name:p-02-efficient-models">Use the Most Efficient Models and Optimise for Inference</h1>
+  <p class="facts">Alex Serban, Koen van der Blom, Joost Visser</p>
+  <p class="facts pfacts"><a class="step" href="02-share_exp_status.html" aria-label="Previous practice: Share Status and Outcomes of Experiments Within the Team" title="Share Status and Outcomes of Experiments Within the Team">←</a><span class="pos">24 / 57</span><a class="step" href="02-explainability-artifacts.html" aria-label="Next practice: Produce Explainability Artifacts as First-Class Training Outputs" title="Produce Explainability Artifacts as First-Class Training Outputs">→</a><span class="dot" aria-hidden="true">·</span><a class="fl" href="../practices.html#training">Training</a><span class="dot" aria-hidden="true">·</span><a class="diff-link" href="../ranking.html" title="How the ranking works">Difficulty: <span class="diff" data-d="medium"><span class="bars" aria-hidden="true"><i class=on></i><i class=on></i><i></i></span>medium</span></a></p>
+  <div class="intent key"><h2 class="lab">Intent</h2><p>Avoid overparametrised or energy-inefficient models, and minimise computational cost across the full model lifecycle, from training to large-scale inference.</p></div>
+  <div class="read"><h2 id="motivation">Motivation</h2>Large models consume resources that are often excessive relative to the task. As models grow in size, particularly foundation models and LLMs, inefficiency compounds at inference time, where serving costs can exceed training costs. Applying efficiency strategies at every stage reduces development costs, operational expenses, energy consumption, and latency.<h2 id="applicability">Applicability</h2>Efficiency considerations should apply to any ML application, from small experiments to large-scale production systems serving many users.<h2 id="description">Description</h2><p>Large models are often associated with richer representations and better performance.
+However, the use of large models can lead to inefficient resource management.
+For example, using smaller models which run at smaller resolutions for image classification tasks can potentially improve computational, storage and data transfer resources, ultimately leading to smaller development and operational costs and to a smaller carbon footprint.
+Therefore, the use of efficient models should be a critical objective in any application of ML.</p>
+<p>There are multiple ways to select or develop efficient models, either by (i) selecting a model with less parameters for the task at hand or (ii) compressing, pruning or distilling a large model to a more efficient one.
+The first strategy should always be tested, as thin models can bring more advantages, for example better interpretability or faster run times.
+For example, if a Random Forest model performs on par with a neural network, the former should always be employed.</p>
+<p>The second strategy should be tested when only large models can be employed for the task at hand.
+Compression, pruning or distillation are known strategies that can be used to significantly reduce the number of parameters of a model while also maintaining performance.</p>
+<p>A third strategy addresses <strong>inference-time optimisation</strong>, which becomes critical when large models, particularly LLMs and foundation models, are served at scale.
+At this scale, inference costs frequently exceed training costs, and efficiency gaps directly translate into financial and latency costs.
+Consider the following techniques:</p>
+<ul>
+<li><strong>Quantization</strong>: reduce numerical precision (e.g. from FP32 to INT8 or lower) to decrease memory footprint and increase throughput with minimal accuracy loss,</li>
+<li><strong>Kernel-level optimisation</strong>: use hardware-aware implementations (e.g. FlashAttention, custom CUDA kernels) to reduce memory bandwidth bottlenecks during inference,</li>
+<li><strong>Speculative decoding and batching strategies</strong>: improve throughput on autoregressive models by predicting multiple tokens in parallel or batching requests efficiently,</li>
+<li><strong>Cost-performance trade-off analysis</strong>: explicitly measure the trade-off between model quality and inference cost for your deployment context; techniques like quantization or pruning can reduce costs but may degrade performance for specific user groups or tasks.</li>
+</ul>
+<p>While leading organisations (e.g. DeepSeek, Mistral, OpenAI) already apply these techniques extensively, they remain underexplored in broader engineering practice.
+Engineers should treat inference optimisation as a first-class engineering concern, not an afterthought.</p><h2 id="related">Related practices</h2><ul class="rel"><li><a href="02-interpretable.html"><span class="c">Training</span><span class="t">Employ Interpretable Models When Possible</span><span class="arr" aria-hidden="true">→</span></a></li><li><a href="02-parallel_training.html"><span class="c">Training</span><span class="t">Enable Parallel Training Experiments</span><span class="arr" aria-hidden="true">→</span></a></li><li><a href="04-data-pipeline-feedback.html"><span class="c">Deployment</span><span class="t">Automate Feedback Loops Between Production Monitoring and Training Pipelines</span><span class="arr" aria-hidden="true">→</span></a></li></ul><h2 id="read-more">Read more</h2><ul>
+<li>
+<a href="https://arxiv.org/abs/2006.05525" rel="noopener">Knowledge Distillation: A Survey</a>
+</li>
+<li>
+<a href="https://link.springer.com/article/10.1007/s10462-020-09816-7" rel="noopener">A comprehensive survey on model compression and acceleration</a>
+</li>
+</ul>
+<br><br>
+<br><br></div>
+  <nav class="pn" aria-label="Previous and next practice"><a class="p" href="02-share_exp_status.html"><span>Previous</span>Share Status and Outcomes of Experiments Within the Team</a><a class="n" href="02-explainability-artifacts.html"><span>Next</span>Produce Explainability Artifacts as First-Class Training Outputs</a></nav>
+  <section class="more-list" aria-labelledby="sib-h"><h2 id="sib-h">Training practices <span>16 of 17</span></h2><ol class="sib"><li><a href="02-train_objective.html"><span class="n">9</span>Share a Clearly Defined Training Objective within the Team</a></li><li><a href="02-train_metric.html"><span class="n">10</span>Capture the Training Objective in a Metric that is Easy to Measure and Understand</a></li><li><a href="02-test_feature_extractor.html"><span class="n">11</span>Test all Feature Extraction Code</a></li><li><a href="02-doc_features.html"><span class="n">12</span>Assign an Owner to Each Feature and Document its Rationale</a></li><li><a href="02-archive_old_feature.html"><span class="n">13</span>Actively Remove or Archive Features That are Not Used</a></li><li><a href="02-interpretable.html"><span class="n">14</span>Employ Interpretable Models When Possible</a></li><li><a href="02-peer_review_mdl.html"><span class="n">15</span>Peer Review Training Scripts</a></li><li><a href="02-parallel_training.html"><span class="n">16</span>Enable Parallel Training Experiments</a></li><li><a href="02-auto_feat.html"><span class="n">17</span>Automate Feature Generation and Selection</a></li><li><a href="02-auto_hyperparams.html"><span class="n">18</span>Automate Hyper-Parameter Optimisation</a></li><li><a href="02-auto_nas.html"><span class="n">19</span>Automate Configuration of Algorithms or Model Structure</a></li><li><a href="02-measure_mdl_quality.html"><span class="n">20</span>Continuously Measure Model Quality and Performance</a></li><li><a href="02-subgroup_bias.html"><span class="n">21</span>Assess and Manage Subgroup Bias</a></li><li><a href="02-data_version.html"><span class="n">22</span>Use Versioning for Data, Model, Configurations and Training Scripts</a></li><li><a href="02-share_exp_status.html"><span class="n">23</span>Share Status and Outcomes of Experiments Within the Team</a></li><li aria-current="page"><a href="02-efficient-models.html"><span class="n">24</span>Use the Most Efficient Models and Optimise for Inference</a></li><li><a href="02-explainability-artifacts.html"><span class="n">25</span>Produce Explainability Artifacts as First-Class Training Outputs</a></li></ol></section>
+</article>
+</div>
+<nav class="crail" aria-label="Contents"><ol><li><a href="#motivation">Motivation</a></li><li><a href="#applicability">Applicability</a></li><li><a href="#description">Description</a></li><li><a href="#related">Related practices</a></li><li><a href="#read-more">Read more</a></li></ol></nav>
+</main>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="f-id">
+      <a class="f-brand" href="../index.html"><span>Software Engineering for Machine Learning</span></a>
+      <p><a href="https://www.universiteitleiden.nl/en/science/computer-science" rel="noopener">Leiden Institute of Advanced Computer Science (LIACS),</a> The Netherlands</p>
+    </div>
+    <nav class="f-col" aria-label="Explore"><h2>Explore</h2><ul><li><a href="../practices.html">Engineering practices</a></li><li><a href="../patterns.html">Agentic coding</a></li><li><a href="../writing.html">Articles</a></li><li><a href="../courses.html">Courses</a></li><li><a href="../publications.html">Publications</a></li><li><a href="../team.html">Team</a></li></ul></nav>
+    <nav class="f-col" aria-label="Data and reports"><h2>Data and reports</h2><ul><li><a href="../adoption.html">Adoption atlas</a></li><li><a href="../ranking.html">Ranking</a></li><li><a href="../effects.html">Effects</a></li><li><a href="../eu.html">EU guidelines</a></li><li><a href="../report2020.html">2020 report</a></li><li><a href="../automl-report2020.html">2020 AutoML report</a></li></ul></nav>
+  </div>
+</footer>
+</body>
+</html>

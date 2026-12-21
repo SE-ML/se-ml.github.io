@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+<title>Cleanup &amp; Hygiene · SE-ML</title>
+<meta name="description" content="Make cleanup an explicit part of the workflow so repositories are left in a clean, reviewable, and maintainable state after agent work.">
+<link rel="canonical" href="https://se-ml.github.io/pattern/09-cleanup-hygiene.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Software Engineering for Machine Learning">
+<meta property="og:title" content="Cleanup &amp; Hygiene · SE-ML">
+<meta property="og:description" content="Make cleanup an explicit part of the workflow so repositories are left in a clean, reviewable, and maintainable state after agent work.">
+<meta property="og:url" content="https://se-ml.github.io/pattern/09-cleanup-hygiene.html">
+<meta property="og:image" content="https://se-ml.github.io/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light">
+<script>document.documentElement.classList.add('js');try{if(sessionStorage.getItem('seml-rise'))document.documentElement.classList.add('risen');else sessionStorage.setItem('seml-rise','1')}catch(_){}try{var t=JSON.parse(localStorage.getItem('seml-read')||'{}');if(t.size)document.documentElement.style.setProperty('--rs',t.size);if(t.font)document.documentElement.dataset.font=t.font}catch(_){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Space+Grotesk:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="entry-pg">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="../index.html" aria-label="SE4ML home"><span class="wm" aria-hidden="true">se<span class="r">4</span><span class="m">ml</span></span></a>
+  <nav class="nav" aria-label="Main"><a href="../practices.html">Engineering practices</a><a href="../patterns.html" aria-current="page">Agentic coding</a><a href="../writing.html">Articles</a><a href="../courses.html">Courses</a><a href="../publications.html">Publications</a><a href="../team.html">Team</a></nav>
+  <div class="aa"><button class="aab" type="button" aria-expanded="false" aria-controls="aap" aria-label="Text settings">Aa</button>
+    <div class="aap" id="aap" hidden><div class="r"><span>Text size</span><span class="rseg"><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button></span></div>
+    <div class="r"><span>Body font</span><span class="rseg"><button type="button" data-font="serif">Serif</button><button type="button" data-font="sans">Sans</button></span></div></div></div>
+</header>
+<main id="main">
+
+<div class="reader wrap">
+<article class="entry-page">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="../patterns.html">Agentic coding</a></nav>
+  <ol class="stepper" aria-label="The nine patterns"><li><a href="01-agent-assisted-discovery.html" title="Agent-Assisted Discovery"><span class="vh">1. Agent-Assisted Discovery</span><span aria-hidden="true">1</span></a></li><li><a href="02-specification-driven-dev.html" title="Specification-Driven Development"><span class="vh">2. Specification-Driven Development</span><span aria-hidden="true">2</span></a></li><li><a href="03-plan-driven-task-decomposition.html" title="Plan-Driven Task Decomposition"><span class="vh">3. Plan-Driven Task Decomposition</span><span aria-hidden="true">3</span></a></li><li><a href="04-incremental-execution.html" title="Incremental Execution"><span class="vh">4. Incremental Execution</span><span aria-hidden="true">4</span></a></li><li><a href="05-role-based-development.html" title="Role-Based Development &amp; Subagents"><span class="vh">5. Role-Based Development &amp; Subagents</span><span aria-hidden="true">5</span></a></li><li><a href="06-memory-context-management.html" title="Memory &amp; Context Management"><span class="vh">6. Memory &amp; Context Management</span><span aria-hidden="true">6</span></a></li><li><a href="07-verification-first.html" title="Verification-First Engineering"><span class="vh">7. Verification-First Engineering</span><span aria-hidden="true">7</span></a></li><li><a href="08-rollback-reversibility.html" title="Rollback &amp; Reversibility"><span class="vh">8. Rollback &amp; Reversibility</span><span aria-hidden="true">8</span></a></li><li><a href="09-cleanup-hygiene.html" aria-current="page" title="Cleanup &amp; Hygiene"><span class="vh">9. Cleanup &amp; Hygiene</span><span aria-hidden="true">9</span></a></li></ol>
+  <h1 style="view-transition-name:a-09-cleanup-hygiene">Cleanup &amp; Hygiene</h1>
+  <p class="facts">May 25, 2026 • Alex Serban</p>
+  <p class="facts">9 / 9 · Repository cleanliness and post-task maintainability</p>
+  <div class="intent key"><h2 class="lab">Intent</h2><p>Make cleanup an explicit part of the workflow so repositories are left in a clean, reviewable, and maintainable state after agent work.</p></div>
+  <div class="pair">
+    <div><h2>Correct Use</h2>Remove scaffolding and leftovers immediately, update affected documentation, and use automation where possible to detect common residue.</div>
+    <div class="skip-side"><h2>Failure Mode If Skipped</h2>The apparent gains of agentic speed are repaid as maintenance debt.</div>
+  </div>
+  <div class="read">
+    <h2 id="problem">Problem</h2>Agents optimise for apparent task completion, not for leaving the repository in a clean long-term state. Residue accumulates easily: temporary files, unused imports, commented-out code, outdated text, and debugging artefacts.
+    <h2 id="pattern">Pattern</h2>Make cleanup an explicit phase of the workflow at three levels: after each step, after each task, and periodically across the codebase. Hygiene is part of the definition of done.
+    <h2 id="rationale">Rationale</h2>
+<p>Agents are usually optimised to satisfy the explicit task, not to leave the repository in the cleanest possible long-term state. When no cleanup phase is defined, temporary fixes and leftover artefacts remain in place and gradually accumulate into maintenance burden.</p>
+<p>Common cleanup targets include:</p>
+<ul>
+<li>Temporary files</li>
+<li>Debug code and print statements</li>
+<li>Commented-out code</li>
+<li>Incomplete implementations</li>
+<li>Outdated documentation</li>
+<li>Unused imports</li>
+</ul>
+<p>The key issue is not only visible mess. Residue also makes future review, modification, and debugging harder by obscuring which parts of the repository are still active and intentional.</p>
+<h2 id="how-to-apply-the-pattern">How to Apply the Pattern</h2>
+<p>Cleanup should be treated as a normal part of task completion rather than as optional polish.</p>
+<ol>
+<li>Remove local residue after each coherent implementation step.</li>
+<li>Perform a broader cleanup pass after the task is complete.</li>
+<li>Periodically remove accumulated repository-wide cruft.</li>
+<li>Use automated checks where they are reliable.</li>
+<li>Confirm that cleanup has not hidden real failures or removed important signals.</li>
+</ol>
+<p>In practice, cleanup is strongest when it is anticipated in the plan rather than postponed until the end.</p>
+<h2 id="supporting-practices">Supporting Practices</h2>
+<h3>Use Multiple Cleanup Levels</h3>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>When</th>
+<th>What to Clean</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Immediate</strong></td>
+<td>After each step</td>
+<td>Temp files, debug output</td>
+</tr>
+<tr>
+<td><strong>Post-task</strong></td>
+<td>After task completion</td>
+<td>Debug code, comments, unused code</td>
+</tr>
+<tr>
+<td><strong>Periodic</strong></td>
+<td>After multiple tasks, on PR merge, or on a regular schedule</td>
+<td>Accumulated cruft, outdated docs</td>
+</tr>
+</tbody>
+</table>
+<h3>Keep a Cleanup Checklist</h3>
+<pre tabindex="0"><code>## Post-Task Cleanup
+### Code Hygiene
+- [ ] Remove temporary files
+- [ ] Remove debug/print statements
+- [ ] Remove commented-out code
+- [ ] Remove unused imports
+- [ ] Format code (prettier, black, etc.)
+### Documentation
+- [ ] Update README if needed
+- [ ] Update API docs if changed
+- [ ] Update CHANGELOG
+- [ ] Remove outdated comments
+### Tests
+- [ ] Remove test debugging code
+- [ ] Ensure all tests pass
+- [ ] Remove skipped tests or document why skipped
+### Git
+- [ ] Squash WIP commits if appropriate
+- [ ] Write clear commit message
+- [ ] Remove merged branches
+</code></pre>
+<h3>Automate What Can Be Automated</h3>
+<pre tabindex="0"><code># Post-agent cleanup script
+npm run lint:fix # Auto-fix linting issues
+npm run format # Format code
+npm run test # Verify tests pass
+git diff --stat # Review changes
+</code></pre>
+<h3>Review Common Cleanup Targets</h3>
+<table>
+<thead>
+<tr>
+<th>Target</th>
+<th>Detection</th>
+<th>Removal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Debug statements</strong></td>
+<td><code>console.log</code>, <code>print(</code>, <code>debugger</code></td>
+<td>Linter rules</td>
+</tr>
+<tr>
+<td><strong>Commented code</strong></td>
+<td>Large comment blocks</td>
+<td>Manual review</td>
+</tr>
+<tr>
+<td><strong>Unused imports</strong></td>
+<td>IDE/linter warnings</td>
+<td>Auto-fix</td>
+</tr>
+<tr>
+<td><strong>Temp files</strong></td>
+<td><code>.tmp</code>, <code>.bak</code>, <code>~</code> suffix</td>
+<td>Gitignore + delete</td>
+</tr>
+<tr>
+<td><strong>Dead code</strong></td>
+<td>Unreachable code analysis</td>
+<td>Linter rules</td>
+</tr>
+</tbody>
+</table>
+<h2 id="practices">Practices</h2>
+<ul>
+<li>Include cleanup as explicit step in plans</li>
+<li>Use linters to catch common hygiene issues</li>
+<li>Review agent output for cleanliness</li>
+<li>Automate what can be automated</li>
+<li>Make cleanup part of the definition of done</li>
+<li>Do not remove failing tests without explicit authorization; failing tests are diagnostic signals, not noise</li>
+</ul>
+<h2 id="anti-patterns">Anti-patterns</h2>
+<ul>
+<li>Skipping cleanup for later</li>
+<li>Accumulating unresolved TODO comments</li>
+<li>Leaving dead code paths in place</li>
+<li>Merging with debug code</li>
+<li>Relying on manual cleanup for tasks that can be automated</li>
+</ul>
+<h2 id="indicators">Indicators</h2>
+<ul>
+<li>Number of cleanup-related issues found during review after a task is marked complete</li>
+<li>Frequency of residual debug code, temporary files, or dead code in merged changes</li>
+<li>Share of tasks that include an explicit cleanup step</li>
+<li>Amount of repository maintenance caused by leftover artefacts from prior agent work</li>
+</ul>
+<br><br>
+<br><br>
+  </div>
+  <nav class="pn" aria-label="Previous and next pattern"><a class="p" href="08-rollback-reversibility.html"><span>Previous</span>Rollback &amp; Reversibility</a></nav>
+</article>
+</div>
+<nav class="crail" aria-label="Contents"><ol><li><a href="#problem">Problem</a></li><li><a href="#pattern">Pattern</a></li><li><a href="#rationale">Rationale</a></li><li><a href="#how-to-apply-the-pattern">How to Apply the Pattern</a></li><li><a href="#supporting-practices">Supporting Practices</a></li><li><a href="#practices">Practices</a></li><li><a href="#anti-patterns">Anti-patterns</a></li><li><a href="#indicators">Indicators</a></li></ol></nav>
+</main>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="f-id">
+      <a class="f-brand" href="../index.html"><span>Software Engineering for Machine Learning</span></a>
+      <p><a href="https://www.universiteitleiden.nl/en/science/computer-science" rel="noopener">Leiden Institute of Advanced Computer Science (LIACS),</a> The Netherlands</p>
+    </div>
+    <nav class="f-col" aria-label="Explore"><h2>Explore</h2><ul><li><a href="../practices.html">Engineering practices</a></li><li><a href="../patterns.html">Agentic coding</a></li><li><a href="../writing.html">Articles</a></li><li><a href="../courses.html">Courses</a></li><li><a href="../publications.html">Publications</a></li><li><a href="../team.html">Team</a></li></ul></nav>
+    <nav class="f-col" aria-label="Data and reports"><h2>Data and reports</h2><ul><li><a href="../adoption.html">Adoption atlas</a></li><li><a href="../ranking.html">Ranking</a></li><li><a href="../effects.html">Effects</a></li><li><a href="../eu.html">EU guidelines</a></li><li><a href="../report2020.html">2020 report</a></li><li><a href="../automl-report2020.html">2020 AutoML report</a></li></ul></nav>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,175 +1,61 @@
-<!DOCTYPE html>
-<html>
-
+<!doctype html>
+<html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width initial-scale=1" />
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-
-  <title>SE-ML | Ranking the Practices by Adoption</title>
-  <meta name="description" content="Webpage for the Software Engineering for Machine Learning
-">
-
-  
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 
 
-  <link rel="shortcut icon" href="/assets/img/favicon.ico">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta1/dist/css/bootstrap.min.css" rel="stylesheet"
-    integrity="sha384-giJF6kkoqNQ00vy+HMDP7azOuL0xtbfIcaT9wjKHr8RbDVddVHyTfAAsrekwKmP1" crossorigin="anonymous">
-
-  <link rel="stylesheet" href="https://cdn.datatables.net/1.10.23/css/jquery.dataTables.min.css">
-
-  <link rel="stylesheet" href="/assets/css/main.css">
-  <link rel="canonical" href="/ranking">
-
-  <link rel="apple-touch-icon" sizes="57x57" href="/assets/favicon/apple-icon-57x57.png">
-  <link rel="apple-touch-icon" sizes="60x60" href="/assets/favicon/apple-icon-60x60.png">
-  <link rel="apple-touch-icon" sizes="72x72" href="/assets/favicon/apple-icon-72x72.png">
-  <link rel="apple-touch-icon" sizes="76x76" href="/assets/favicon/apple-icon-76x76.png">
-  <link rel="apple-touch-icon" sizes="114x114" href="/assets/favicon/apple-icon-114x114.png">
-  <link rel="apple-touch-icon" sizes="120x120" href="/assets/favicon/apple-icon-120x120.png">
-  <link rel="apple-touch-icon" sizes="144x144" href="/assets/favicon/apple-icon-144x144.png">
-  <link rel="apple-touch-icon" sizes="152x152" href="/assets/favicon/apple-icon-152x152.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon/apple-icon-180x180.png">
-  <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon/android-icon-192x192.png">
-  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32x32.png">
-  <link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon/favicon-96x96.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon/favicon-16x16.png">
-  <link rel="manifest" href="/assets/favicon/manifest.json">
-  <meta name="msapplication-TileColor" content="#ffffff">
-  <meta name="msapplication-TileImage" content="/assets/favicon/ms-icon-144x144.png">
-
-  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta1/dist/js/bootstrap.bundle.min.js"
-    integrity="sha384-ygbV9kiqUc6oa4msXn9868pTtWMgiQaeYH7/t7LECLbyPA2x65Kgf80OJFdroafW" crossorigin="anonymous">
-  </script>
-
-  <script src="https://cdn.datatables.net/1.10.22/js/jquery.dataTables.min.js">
-  </script>
-  <script src="/assets/js/absolute.js">
-  </script>
-
-  <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
-
-
+<title>Ranking the practices by adoption · SE-ML</title>
+<meta name="description" content="How the practices were ranked by adoption into basic, medium and advanced.">
+<link rel="canonical" href="https://se-ml.github.io/ranking.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Software Engineering for Machine Learning">
+<meta property="og:title" content="Ranking the practices by adoption · SE-ML">
+<meta property="og:description" content="How the practices were ranked by adoption into basic, medium and advanced.">
+<meta property="og:url" content="https://se-ml.github.io/ranking.html">
+<meta property="og:image" content="https://se-ml.github.io/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light">
+<script>document.documentElement.classList.add('js');try{if(sessionStorage.getItem('seml-rise'))document.documentElement.classList.add('risen');else sessionStorage.setItem('seml-rise','1')}catch(_){}try{var t=JSON.parse(localStorage.getItem('seml-read')||'{}');if(t.size)document.documentElement.style.setProperty('--rs',t.size);if(t.font)document.documentElement.dataset.font=t.font}catch(_){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Space+Grotesk:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<script src="assets/site.js" defer></script>
 </head>
-
-<body>
-
-  <header class="site-header">
-
-  <div class="wrapper">
-
-    <a href="/"><img id="logo" src="/assets/img/logo_black.svg"></img></a>
-
-    <nav class="site-nav">
-      <input type="checkbox" id="nav-trigger" class="nav-trigger" />
-      <label for="nav-trigger">
-        <span class="menu-icon">
-          <svg viewBox="0 0 18 15" width="18px" height="15px">
-            <path fill="#424242"
-              d="M18,1.484c0,0.82-0.665,1.484-1.484,1.484H1.484C0.665,2.969,0,2.304,0,1.484l0,0C0,0.665,0.665,0,1.484,0 h15.031C17.335,0,18,0.665,18,1.484L18,1.484z" />
-            <path fill="#424242"
-              d="M18,7.516C18,8.335,17.335,9,16.516,9H1.484C0.665,9,0,8.335,0,7.516l0,0c0-0.82,0.665-1.484,1.484-1.484 h15.031C17.335,6.031,18,6.696,18,7.516L18,7.516z" />
-            <path fill="#424242"
-              d="M18,13.516C18,14.335,17.335,15,16.516,15H1.484C0.665,15,0,14.335,0,13.516l0,0 c0-0.82,0.665-1.484,1.484-1.484h15.031C17.335,12.031,18,12.696,18,13.516L18,13.516z" />
-          </svg>
-        </span>
-      </label>
-
-      <div class="trigger">
-        <!-- Survey -->
-        <!-- <a class="page-link blue" href="/survey">take our
-          survey!</a> -->
-
-        <!-- Practices -->
-        <a class="page-link" href="/practices/">engineering practices</a>
-
-          <!-- Agentic Coding -->
-          <a class="page-link" href="/agentic_patterns/">agentic coding</a>
-
-        <!-- Publications -->
-        <a class="page-link" href="/publications">publications</a>
-
-
-        <!-- Blog -->
-        <a class="page-link" href="/blog/">blog</a>
-
-        <!-- About -->
-        
-
-        <!-- Members -->
-        <a class="page-link" href="/members">team</a>
-
-
-        <!-- Pages -->
-        
-
-      </div>
-    </nav>
-
-  </div>
-
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="index.html" aria-label="SE4ML home"><span class="wm" aria-hidden="true">se<span class="r">4</span><span class="m">ml</span></span></a>
+  <nav class="nav" aria-label="Main"><a href="practices.html" aria-current="page">Engineering practices</a><a href="patterns.html">Agentic coding</a><a href="writing.html">Articles</a><a href="courses.html">Courses</a><a href="publications.html">Publications</a><a href="team.html">Team</a></nav>
+  <div class="aa"><button class="aab" type="button" aria-expanded="false" aria-controls="aap" aria-label="Text settings">Aa</button>
+    <div class="aap" id="aap" hidden><div class="r"><span>Text size</span><span class="rseg"><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button></span></div>
+    <div class="r"><span>Body font</span><span class="rseg"><button type="button" data-font="serif">Serif</button><button type="button" data-font="sans">Sans</button></span></div></div></div>
 </header>
+<main id="main">
 
-
-  <div class="page-content">
-    <div class="wrapper">
-      <div class="post">
-
-  <header class="post-header">
-    <h1 class="post-title">Ranking the Practices by Adoption</h1>
-    <p class="post-meta"></p>
-  </header>
-
-  
-
-  <article class="post-content">
-    <p>Using the results from our <a href="/survey">survey</a>, we ranked the practices based on three level of difficulty: basic, medium and advanced.</p>
-
+<section class="page-h wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="practices.html">Engineering practices</a> / Ranking</nav>
+  <h1>Ranking the Practices by Adoption</h1>
+</section>
+<div class="wrap eu-top"><div class="read"><p>Using the results from our survey, we ranked the practices based on three level of difficulty: basic, medium and advanced.</p>
 <p>The ranking algorithm computes, for each practice, the percentage of “Completely” answers (corresponding to at least high adoption of a practice), the percentage of “Completely + Mostly” answers (corresponding to at least medium adoption of a practice) and the percentage of “Completely + Mostly + Partially” answers (corresponding to at least low adoption of a practice).</p>
-
 <p>The final rank is the average of: the practice rank on at least high, its rank on at least medium, and its rank on at least low adoption.
 By accumulating the answers in this manner, we expect to cancel out the noise stemming from fuzzy boundaries between subsequent answer types or the relative unachievability of complete adoption of a particular practice.</p>
-
-<p>We split the list of ranked practice in 3 percentiles corresponding to “basic” (first group with high adoption), “medium” (second group) and “advanced” (third group with low adoption).</p>
-
-<!-- An overview of the percentage of answers for each practice is illustrated below.
-
- <div>
-      <img src="/assets/img/ranked_practices.png" class="blog-image">
-</div> -->
-
-  </article>
-
-  
-
-</div>
+<p>We split the list of ranked practice in 3 percentiles corresponding to “basic” (first group with high adoption), “medium” (second group) and “advanced” (third group with low adoption).</p></div></div>
+<div class="wrap"><p class="fig-note">The practice pages, grouped by the difficulty each one shows. 11 practices carry no difficulty yet. <a href="adoption.html">See the adoption behind the ranking in the adoption atlas</a>.</p>
+<div class="groups three"><section class="pgrp" aria-labelledby="rk-basic"><h2 id="rk-basic">Basic <span>12</span></h2><ol class="plist"><li><a href="practice/01-input-data-complete.html"><span class="n">2</span><span class="t">Check that Input Data is Complete, Balanced and Well Distributed</span><span class="c">Data</span></a></li><li><a href="practice/01-reusable_data_clean.html"><span class="n">4</span><span class="t">Write Reusable Scripts for Data Cleaning and Merging</span><span class="c">Data</span></a></li><li><a href="practice/01-data-label.html"><span class="n">5</span><span class="t">Ensure Data Labelling is Performed in a Strictly Controlled Process</span><span class="c">Data</span></a></li><li><a href="practice/01-data-share.html"><span class="n">8</span><span class="t">Make Data Sets Available on Shared Infrastructure (private or public)</span><span class="c">Data</span></a></li><li><a href="practice/02-train_objective.html"><span class="n">9</span><span class="t">Share a Clearly Defined Training Objective within the Team</span><span class="c">Training</span></a></li><li><a href="practice/02-train_metric.html"><span class="n">10</span><span class="t">Capture the Training Objective in a Metric that is Easy to Measure and Understand</span><span class="c">Training</span></a></li><li><a href="practice/02-parallel_training.html"><span class="n">16</span><span class="t">Enable Parallel Training Experiments</span><span class="c">Training</span></a></li><li><a href="practice/02-measure_mdl_quality.html"><span class="n">20</span><span class="t">Continuously Measure Model Quality and Performance</span><span class="c">Training</span></a></li><li><a href="practice/02-data_version.html"><span class="n">22</span><span class="t">Use Versioning for Data, Model, Configurations and Training Scripts</span><span class="c">Training</span></a></li><li><a href="practice/02-share_exp_status.html"><span class="n">23</span><span class="t">Share Status and Outcomes of Experiments Within the Team</span><span class="c">Training</span></a></li><li><a href="practice/05-collaborative_platform.html"><span class="n">44</span><span class="t">Use A Collaborative Development Platform</span><span class="c">Team</span></a></li><li><a href="practice/05-communication_collab.html"><span class="n">46</span><span class="t">Communicate, Align, and Collaborate With Others</span><span class="c">Team</span></a></li></ol></section><section class="pgrp" aria-labelledby="rk-medium"><h2 id="rk-medium">Medium <span>18</span></h2><ol class="plist"><li><a href="practice/01-sanity_check.html"><span class="n">1</span><span class="t">Use Sanity Checks for All External Data Sources</span><span class="c">Data</span></a></li><li><a href="practice/02-test_feature_extractor.html"><span class="n">11</span><span class="t">Test all Feature Extraction Code</span><span class="c">Training</span></a></li><li><a href="practice/02-doc_features.html"><span class="n">12</span><span class="t">Assign an Owner to Each Feature and Document its Rationale</span><span class="c">Training</span></a></li><li><a href="practice/02-archive_old_feature.html"><span class="n">13</span><span class="t">Actively Remove or Archive Features That are Not Used</span><span class="c">Training</span></a></li><li><a href="practice/02-peer_review_mdl.html"><span class="n">15</span><span class="t">Peer Review Training Scripts</span><span class="c">Training</span></a></li><li><a href="practice/02-auto_hyperparams.html"><span class="n">18</span><span class="t">Automate Hyper-Parameter Optimisation</span><span class="c">Training</span></a></li><li><a href="practice/02-efficient-models.html"><span class="n">24</span><span class="t">Use the Most Efficient Models and Optimise for Inference</span><span class="c">Training</span></a></li><li><a href="practice/03-regr_test.html"><span class="n">26</span><span class="t">Run Automated Regression Tests</span><span class="c">Coding</span></a></li><li><a href="practice/03-use_static_analysis.html"><span class="n">28</span><span class="t">Use Static Analysis to Check Code Quality</span><span class="c">Coding</span></a></li><li><a href="practice/04-auto_model_packaging.html"><span class="n">31</span><span class="t">Automate Model Deployment</span><span class="c">Deployment</span></a></li><li><a href="practice/04-shadow_models_prod.html"><span class="n">32</span><span class="t">Enable Shadow Deployment</span><span class="c">Deployment</span></a></li><li><a href="practice/04-monitor_models_prod.html"><span class="n">33</span><span class="t">Continuously Monitor the Behaviour of Deployed Models</span><span class="c">Deployment</span></a></li><li><a href="practice/04-dist_skew.html"><span class="n">34</span><span class="t">Perform Checks to Detect Skew between Models</span><span class="c">Deployment</span></a></li><li><a href="practice/04-rollback_models_prod.html"><span class="n">35</span><span class="t">Enable Automatic Roll Backs for Production Models</span><span class="c">Deployment</span></a></li><li><a href="practice/04-log_production.html"><span class="n">36</span><span class="t">Log Production Predictions with the Model&#x27;s Version and Input Data</span><span class="c">Deployment</span></a></li><li><a href="practice/05-use_backlog.html"><span class="n">45</span><span class="t">Work Against a Shared Backlog</span><span class="c">Team</span></a></li><li><a href="practice/05-tradeoff.html"><span class="n">47</span><span class="t">Decide Trade-Offs through Defined Team Process</span><span class="c">Team</span></a></li><li><a href="practice/06-responsible_ml_ai.html"><span class="n">50</span><span class="t">Enforce Fairness and Privacy</span><span class="c">Governance</span></a></li></ol></section><section class="pgrp" aria-labelledby="rk-advanced"><h2 id="rk-advanced">Advanced <span>16</span></h2><ol class="plist"><li><a href="practice/01-social_bias.html"><span class="n">3</span><span class="t">Test for Social Bias in Training Data</span><span class="c">Data</span></a></li><li><a href="practice/01-discriminatory_attributes.html"><span class="n">6</span><span class="t">Prevent Discriminatory Data Attributes Used As Model Features</span><span class="c">Data</span></a></li><li><a href="practice/01-privacy_ml.html"><span class="n">7</span><span class="t">Use Privacy-Preserving Machine Learning Techniques</span><span class="c">Data</span></a></li><li><a href="practice/02-interpretable.html"><span class="n">14</span><span class="t">Employ Interpretable Models When Possible</span><span class="c">Training</span></a></li><li><a href="practice/02-auto_feat.html"><span class="n">17</span><span class="t">Automate Feature Generation and Selection</span><span class="c">Training</span></a></li><li><a href="practice/02-auto_nas.html"><span class="n">19</span><span class="t">Automate Configuration of Algorithms or Model Structure</span><span class="c">Training</span></a></li><li><a href="practice/02-subgroup_bias.html"><span class="n">21</span><span class="t">Assess and Manage Subgroup Bias</span><span class="c">Training</span></a></li><li><a href="practice/03-cont-int.html"><span class="n">27</span><span class="t">Use Continuous Integration</span><span class="c">Coding</span></a></li><li><a href="practice/03-security.html"><span class="n">29</span><span class="t">Assure Application Security</span><span class="c">Coding</span></a></li><li><a href="practice/04-audit_trails.html"><span class="n">37</span><span class="t">Provide Audit Trails</span><span class="c">Deployment</span></a></li><li><a href="practice/06-code_conduct.html"><span class="n">48</span><span class="t">Establish Responsible AI Values</span><span class="c">Governance</span></a></li><li><a href="practice/06-risk.html"><span class="n">49</span><span class="t">Perform Risk Assessments</span><span class="c">Governance</span></a></li><li><a href="practice/06-alert.html"><span class="n">51</span><span class="t">Inform Users on Machine Learning Usage</span><span class="c">Governance</span></a></li><li><a href="practice/06-explainable.html"><span class="n">52</span><span class="t">Explain Results and Decisions to Users</span><span class="c">Governance</span></a></li><li><a href="practice/06-concerns.html"><span class="n">53</span><span class="t">Provide Safe Channels to Raise Concerns</span><span class="c">Governance</span></a></li><li><a href="practice/06-audits.html"><span class="n">54</span><span class="t">Have Your Application Audited</span><span class="c">Governance</span></a></li></ol></section></div></div>
+</main>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="f-id">
+      <a class="f-brand" href="index.html"><span>Software Engineering for Machine Learning</span></a>
+      <p><a href="https://www.universiteitleiden.nl/en/science/computer-science" rel="noopener">Leiden Institute of Advanced Computer Science (LIACS),</a> The Netherlands</p>
     </div>
+    <nav class="f-col" aria-label="Explore"><h2>Explore</h2><ul><li><a href="practices.html">Engineering practices</a></li><li><a href="patterns.html">Agentic coding</a></li><li><a href="writing.html">Articles</a></li><li><a href="courses.html">Courses</a></li><li><a href="publications.html">Publications</a></li><li><a href="team.html">Team</a></li></ul></nav>
+    <nav class="f-col" aria-label="Data and reports"><h2>Data and reports</h2><ul><li><a href="adoption.html">Adoption atlas</a></li><li><a href="ranking.html">Ranking</a></li><li><a href="effects.html">Effects</a></li><li><a href="eu.html">EU guidelines</a></li><li><a href="report2020.html">2020 report</a></li><li><a href="automl-report2020.html">2020 AutoML report</a></li></ul></nav>
   </div>
-
-  
-
-  <!-- Load jQuery -->
-<script src="//code.jquery.com/jquery-1.12.4.min.js"></script>
-
-<!-- Load Common JS -->
-<script src="/assets/js/common.js"></script>
-
-
-<!-- Load KaTeX -->
-<link rel="stylesheet" href="//cdnjs.cloudflare.com/ajax/libs/KaTeX/0.9.0/katex.min.css">
-<script src="//cdnjs.cloudflare.com/ajax/libs/KaTeX/0.9.0/katex.min.js"></script>
-<script src="/assets/js/katex.js"></script>
-
-
-
-
-<!-- Include custom icon fonts -->
-<link rel="stylesheet" href="/assets/css/fontawesome-all.min.css">
-<link rel="stylesheet" href="/assets/css/academicons.min.css">
-
+</footer>
 </body>
-
 </html>

@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+<title>Plan-Driven Task Decomposition · SE-ML</title>
+<meta name="description" content="Translate a validated specification into an ordered plan of atomic tasks, dependencies, scoped context, and verification points before implementation begins.">
+<link rel="canonical" href="https://se-ml.github.io/pattern/03-plan-driven-task-decomposition.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Software Engineering for Machine Learning">
+<meta property="og:title" content="Plan-Driven Task Decomposition · SE-ML">
+<meta property="og:description" content="Translate a validated specification into an ordered plan of atomic tasks, dependencies, scoped context, and verification points before implementation begins.">
+<meta property="og:url" content="https://se-ml.github.io/pattern/03-plan-driven-task-decomposition.html">
+<meta property="og:image" content="https://se-ml.github.io/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light">
+<script>document.documentElement.classList.add('js');try{if(sessionStorage.getItem('seml-rise'))document.documentElement.classList.add('risen');else sessionStorage.setItem('seml-rise','1')}catch(_){}try{var t=JSON.parse(localStorage.getItem('seml-read')||'{}');if(t.size)document.documentElement.style.setProperty('--rs',t.size);if(t.font)document.documentElement.dataset.font=t.font}catch(_){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Space+Grotesk:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="entry-pg">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="../index.html" aria-label="SE4ML home"><span class="wm" aria-hidden="true">se<span class="r">4</span><span class="m">ml</span></span></a>
+  <nav class="nav" aria-label="Main"><a href="../practices.html">Engineering practices</a><a href="../patterns.html" aria-current="page">Agentic coding</a><a href="../writing.html">Articles</a><a href="../courses.html">Courses</a><a href="../publications.html">Publications</a><a href="../team.html">Team</a></nav>
+  <div class="aa"><button class="aab" type="button" aria-expanded="false" aria-controls="aap" aria-label="Text settings">Aa</button>
+    <div class="aap" id="aap" hidden><div class="r"><span>Text size</span><span class="rseg"><button type="button" data-size="-1" aria-label="Smaller text">A−</button><button type="button" data-size="1" aria-label="Larger text">A+</button></span></div>
+    <div class="r"><span>Body font</span><span class="rseg"><button type="button" data-font="serif">Serif</button><button type="button" data-font="sans">Sans</button></span></div></div></div>
+</header>
+<main id="main">
+
+<div class="reader wrap">
+<article class="entry-page">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="../patterns.html">Agentic coding</a></nav>
+  <ol class="stepper" aria-label="The nine patterns"><li><a href="01-agent-assisted-discovery.html" title="Agent-Assisted Discovery"><span class="vh">1. Agent-Assisted Discovery</span><span aria-hidden="true">1</span></a></li><li><a href="02-specification-driven-dev.html" title="Specification-Driven Development"><span class="vh">2. Specification-Driven Development</span><span aria-hidden="true">2</span></a></li><li><a href="03-plan-driven-task-decomposition.html" aria-current="page" title="Plan-Driven Task Decomposition"><span class="vh">3. Plan-Driven Task Decomposition</span><span aria-hidden="true">3</span></a></li><li><a href="04-incremental-execution.html" title="Incremental Execution"><span class="vh">4. Incremental Execution</span><span aria-hidden="true">4</span></a></li><li><a href="05-role-based-development.html" title="Role-Based Development &amp; Subagents"><span class="vh">5. Role-Based Development &amp; Subagents</span><span aria-hidden="true">5</span></a></li><li><a href="06-memory-context-management.html" title="Memory &amp; Context Management"><span class="vh">6. Memory &amp; Context Management</span><span aria-hidden="true">6</span></a></li><li><a href="07-verification-first.html" title="Verification-First Engineering"><span class="vh">7. Verification-First Engineering</span><span aria-hidden="true">7</span></a></li><li><a href="08-rollback-reversibility.html" title="Rollback &amp; Reversibility"><span class="vh">8. Rollback &amp; Reversibility</span><span aria-hidden="true">8</span></a></li><li><a href="09-cleanup-hygiene.html" title="Cleanup &amp; Hygiene"><span class="vh">9. Cleanup &amp; Hygiene</span><span aria-hidden="true">9</span></a></li></ol>
+  <h1 style="view-transition-name:a-03-plan-driven-task-decomposition">Plan-Driven Task Decomposition</h1>
+  <p class="facts">May 25, 2026 • Alex Serban</p>
+  <p class="facts">3 / 9 · Task sequencing, boundaries, and dependencies</p>
+  <div class="intent key"><h2 class="lab">Intent</h2><p>Translate a validated specification into an ordered plan of atomic tasks, dependencies, scoped context, and verification points before implementation begins.</p></div>
+  <div class="pair">
+    <div><h2>Correct Use</h2>Ask the agent to draft the plan, but review and refine it before implementation begins. Compress intent into what each task actually needs rather than passing the whole codebase or full specification into every step.</div>
+    <div class="skip-side"><h2>Failure Mode If Skipped</h2>Execution begins directly from the specification, so decomposition happens implicitly and inconsistently during implementation. The result is usually drift, scope inflation, or poorly bounded tasks.</div>
+  </div>
+  <div class="read">
+    <h2 id="problem">Problem</h2>A specification can state what should be achieved without yet defining how the work should be decomposed. Without an intermediate planning step, agents are more likely to drift, over-build, or work from an overloaded context.
+    <h2 id="pattern">Pattern</h2>Translate the specification into an ordered plan of atomic tasks. Each task should have a narrow objective, explicit dependencies, scoped context, and a clear verification point.
+    <h2 id="rationale">Rationale</h2>
+<p>Specification and execution are distinct activities. A specification defines the intended outcome, constraints, and acceptance criteria. It does not automatically determine the right execution order, the correct task boundaries, or the smallest coherent units of work.</p>
+<p>Coding agents are sensitive to how work is partitioned. If the next action is too large, the agent tends to improvise hidden substeps. If the context is too broad, irrelevant details compete with the actual task. If dependencies are implicit, the execution order becomes fragile.</p>
+<p>Three recurrent failure modes motivate this pattern:</p>
+<ul>
+<li><strong>Drift.</strong> The agent starts solving a slightly different problem than intended, and the deviation compounds over time.</li>
+<li><strong>Gold-plating.</strong> The agent adds unnecessary structure because scope was never defined at task granularity.</li>
+<li><strong>Context pollution.</strong> Long-running sessions accumulate stale or irrelevant context that influences later work.</li>
+</ul>
+<h2 id="how-to-apply-the-pattern">How to Apply the Pattern</h2>
+<p>The planning step should transform a validated specification into an executable sequence.</p>
+<ol>
+<li>Start from an approved specification rather than a rough idea.</li>
+<li>Decompose the work into the smallest coherent tasks that can be reviewed and verified.</li>
+<li>State task dependencies explicitly.</li>
+<li>For each task, identify the files, interfaces, or artefacts likely to be involved.</li>
+<li>Define the verification action for each task or stage.</li>
+<li>Review the resulting plan before any implementation begins.</li>
+</ol>
+<p>The main objective is not simply to make a list of steps. It is to produce a plan that reduces ambiguity during execution.</p>
+<h2 id="plan-template">Plan Template</h2>
+<pre tabindex="0"><code># Implementation Plan: [Feature or Change]
+Generated from: [specification file]
+Status: Draft
+## Stage 1: [Stage Name]
+Goal: [What this stage achieves]
+Verification: [How to confirm this stage is complete]
+- [ ] Task 1: [Atomic task]
+- Depends on: [None or prior task]
+- Scope: [Files, modules, interfaces]
+- Context needed: [What the agent must know for this task]
+- Verification: [Command, test, or review action]
+- [ ] Task 2: [Atomic task]
+- Depends on: Task 1
+- Scope: [Files, modules, interfaces]
+- Context needed: [Relevant constraints or artefacts]
+- Verification: [Command, test, or review action]
+</code></pre>
+<h2 id="supporting-practices">Supporting Practices</h2>
+<h3>Use the Agent to Draft the Plan</h3>
+<p>LLMs can be useful in turning a specification into a first-pass plan. They are effective at proposing stages, identifying likely dependencies, and suggesting missing verification steps. They are less reliable at deciding whether the task boundaries are appropriate for the actual repository or team workflow.</p>
+<p>A practical workflow is:</p>
+<ol>
+<li>Provide the validated specification.</li>
+<li>Ask the agent to propose stages and atomic tasks.</li>
+<li>Ask the agent to justify the dependency order and identify missing checks.</li>
+<li>Review the plan manually.</li>
+<li>Use the reviewed plan as the execution artefact.</li>
+</ol>
+<p>Useful prompts include:</p>
+<ul>
+<li>“Turn this specification into a staged implementation plan with atomic tasks.”</li>
+<li>“Which tasks in this plan are too large and should be split further?”</li>
+<li>“What dependencies are implicit here and should be stated explicitly?”</li>
+<li>“What context does each task actually need?”</li>
+</ul>
+<h3>Compress Context Per Task</h3>
+<p>Planning is also a context-management activity. Each task should carry only the code, constraints, and artefacts needed for that step. This is more reliable than giving every agent step the entire specification, full transcript, and broad repository context.</p>
+<p>The question to ask is: what is the minimum context required for this task to be executed correctly?</p>
+<h3>Review the Plan Before Execution</h3>
+<p>The plan should be treated as a reviewable artefact, not as a disposable prompt. Review should check at least four things:</p>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Questions to ask</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Task Size</strong></td>
+<td>Is each task small enough to execute and verify cheaply?</td>
+</tr>
+<tr>
+<td><strong>Dependencies</strong></td>
+<td>Is the order explicit and technically justified?</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>Does each task stay within a narrow surface area?</td>
+</tr>
+<tr>
+<td><strong>Verification</strong></td>
+<td>Is there a defined way to check each stage or task?</td>
+</tr>
+</tbody>
+</table>
+<h2 id="practices">Practices</h2>
+<ul>
+<li>Write the plan after the specification is validated and before implementation begins</li>
+<li>Decompose work into atomic, reviewable tasks</li>
+<li>State dependencies explicitly rather than assuming execution order</li>
+<li>Attach a verification action to each stage or task</li>
+<li>Limit the context passed to each task to what is actually needed</li>
+<li>Revise the plan when implementation reveals a genuine mismatch</li>
+</ul>
+<h2 id="anti-patterns">Anti-patterns</h2>
+<ul>
+<li>Beginning implementation directly from the specification without a planning step</li>
+<li>Treating one large feature as a single task</li>
+<li>Passing the entire codebase or full transcript into every step</li>
+<li>Leaving dependencies implicit</li>
+<li>Starting execution from an unreviewed plan</li>
+<li>Using a plan that has no verification points</li>
+</ul>
+<h2 id="indicators">Indicators</h2>
+<ul>
+<li>Average number of files or interfaces touched per task</li>
+<li>Frequency with which tasks need to be split during execution</li>
+<li>Frequency of execution drift relative to the approved plan</li>
+<li>Share of tasks with explicit verification actions</li>
+</ul>
+<h2 id="example-workflow">Example Workflow</h2>
+<pre tabindex="0"><code>1. Validated specification
+-&gt; Goals, constraints, context, and acceptance criteria are approved
+2. Plan drafting
+-&gt; Agent proposes stages and atomic tasks
+3. Plan review
+-&gt; Human refines task boundaries, dependencies, and checks
+4. Verified plan
+-&gt; The plan becomes the artefact that guides execution
+</code></pre>
+<br><br>
+<br><br>
+  </div>
+  <nav class="pn" aria-label="Previous and next pattern"><a class="p" href="02-specification-driven-dev.html"><span>Previous</span>Specification-Driven Development</a><a class="n" href="04-incremental-execution.html"><span>Next</span>Incremental Execution</a></nav>
+</article>
+</div>
+<nav class="crail" aria-label="Contents"><ol><li><a href="#problem">Problem</a></li><li><a href="#pattern">Pattern</a></li><li><a href="#rationale">Rationale</a></li><li><a href="#how-to-apply-the-pattern">How to Apply the Pattern</a></li><li><a href="#plan-template">Plan Template</a></li><li><a href="#supporting-practices">Supporting Practices</a></li><li><a href="#practices">Practices</a></li><li><a href="#anti-patterns">Anti-patterns</a></li><li><a href="#indicators">Indicators</a></li><li><a href="#example-workflow">Example Workflow</a></li></ol></nav>
+</main>
+<footer class="foot">
+  <div class="foot-in">
+    <div class="f-id">
+      <a class="f-brand" href="../index.html"><span>Software Engineering for Machine Learning</span></a>
+      <p><a href="https://www.universiteitleiden.nl/en/science/computer-science" rel="noopener">Leiden Institute of Advanced Computer Science (LIACS),</a> The Netherlands</p>
+    </div>
+    <nav class="f-col" aria-label="Explore"><h2>Explore</h2><ul><li><a href="../practices.html">Engineering practices</a></li><li><a href="../patterns.html">Agentic coding</a></li><li><a href="../writing.html">Articles</a></li><li><a href="../courses.html">Courses</a></li><li><a href="../publications.html">Publications</a></li><li><a href="../team.html">Team</a></li></ul></nav>
+    <nav class="f-col" aria-label="Data and reports"><h2>Data and reports</h2><ul><li><a href="../adoption.html">Adoption atlas</a></li><li><a href="../ranking.html">Ranking</a></li><li><a href="../effects.html">Effects</a></li><li><a href="../eu.html">EU guidelines</a></li><li><a href="../report2020.html">2020 report</a></li><li><a href="../automl-report2020.html">2020 AutoML report</a></li></ul></nav>
+  </div>
+</footer>
+</body>
+</html>
