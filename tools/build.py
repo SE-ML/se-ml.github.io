@@ -403,7 +403,7 @@ def page(path, title, desc, body, current='', cls='', head='', tail=''):
       <p><a href="https://www.universiteitleiden.nl/en/science/computer-science" rel="noopener">Leiden Institute of Advanced Computer Science (LIACS),</a> The Netherlands</p>
     </div>
     <nav class="f-col" aria-label="Explore"><h2>Explore</h2><ul>{''.join(f'<li><a href="{r}{h}">{t}</a></li>' for h, t in NAV)}</ul></nav>
-    <nav class="f-col" aria-label="Data and reports"><h2>Data and reports</h2><ul><li><a href="{r}adoption.html">Adoption atlas</a></li><li><a href="{r}ranking.html">Ranking</a></li><li><a href="{r}effects.html">Effects</a></li><li><a href="{r}eu.html">EU guidelines</a></li><li><a href="{r}report2020.html">2020 report</a></li><li><a href="{r}automl-report2020.html">2020 AutoML report</a></li></ul></nav>
+    <nav class="f-col" aria-label="Data and reports"><h2>Data and reports</h2><ul><li><a href="{r}checklist.html">Readiness checklist</a></li><li><a href="{r}mlops-ai-engineering.html">MLOps &amp; AI guide</a></li><li><a href="{r}adoption.html">Adoption atlas</a></li><li><a href="{r}ranking.html">Ranking</a></li><li><a href="{r}effects.html">Effects</a></li><li><a href="{r}eu.html">EU guidelines</a></li><li><a href="{r}report2020.html">2020 report</a></li><li><a href="{r}automl-report2020.html">2020 AutoML report</a></li></ul></nav>
   </div>
 </footer>
 </body>
@@ -663,6 +663,7 @@ def practices_index():
   <h1>Engineering best practices for <span class="nw">Machine Learning</span></h1>
   {diagram}
   <div class="intro-text read">{intro}</div>
+  <p class="sub see">Use the <a href="checklist.html">readiness checklist</a> or read the <a href="mlops-ai-engineering.html">MLOps &amp; AI engineering guide</a>.</p>
 </section>
 <div class="pc-bar wrap" role="search" aria-label="Find practices">
   <label class="search"><span class="vh">Search practices</span><input type="search" id="q" placeholder="Search {len(practices)} practices" autocomplete="off"><kbd aria-hidden="true">/</kbd></label>
@@ -680,6 +681,7 @@ def practices_index():
             'name': pr_title,
             'description': pr_desc,
             'url': f'{SITE_URL}/practices.html',
+            'dateModified': datetime.date.today().isoformat(),
             'isPartOf': {'@id': f'{SITE_URL}/#website'},
             'publisher': {'@id': ORG['@id']},
             'inLanguage': 'en',
@@ -768,6 +770,7 @@ def patterns_index():
     body = f'''
 <section class="page-h wrap pt-head">
   <h1>Agentic Coding: A Pattern Language</h1>
+  <p class="sub see">Read the companion essay: <a href="writing/2026-agentic-patterns.html">Towards a Pattern Language for Agentic Coding</a>.</p>
 </section>
 <div class="wrap two">
   <div class="read intro-text">{intro}</div>
@@ -817,6 +820,7 @@ def pattern_pages():
     <h2 id="pattern">Pattern</h2>{s.get("Pattern", "")}
     {long_body}
   </div>
+  <p class="sub see">Background essay: <a href="../writing/2026-agentic-patterns.html">Towards a Pattern Language for Agentic Coding</a>.</p>
   <nav class="pn" aria-label="Previous and next pattern">{pn(prev_, next_)}</nav>
 </article>
 </div>
@@ -1381,6 +1385,182 @@ def others():
     page('team.html', tm_title, tm_desc, f'''
 <section class="page-h wrap"><h1>Team</h1></section>
 <div class="wrap list-page"><ul class="plain">{people}</ul></div>''', 'team.html', head=tm_ld)
+
+
+# ---------- Phase 2 companion pages: checklist & MLOps/AI guide ----------
+def checklist_page():
+    today = datetime.date.today().isoformat()
+    tiers = [
+        ('basic', 'Foundation · Basic', 'The 12 most widely adopted practices from the SE4ML empirical survey—recommended starting point for any ML team.'),
+        ('medium', 'Scaling · Medium', '18 practices adopted by teams operating multiple models and shared data or feature pipelines.'),
+        ('advanced', 'Mature · Advanced', '16 high-rigor practices covering automation, bias testing, security, continuous integration, and governance.'),
+        ('not ranked', 'Recent AI & MLOps Additions', '11 practices added from the 2022–2025 literature synthesis covering observability, layered guardrails, verification layers, fallback architectures, inference cost, and Responsible AI governance.'),
+    ]
+    toc = []
+    sections = ''
+    for key, label, desc in tiers:
+        tid = slugify(key if key != 'not ranked' else 'recent')
+        items = [p for p in practices if (p.get('difficulty') or 'not ranked').lower() == key]
+        assert items, f'Empty checklist tier: {key}'
+        toc.append((tid, f'{label.split("·")[-1].strip()} ({len(items)})'))
+        rows = ''.join(
+            f'<li class="chk-row" data-slug="{e(p["slug"])}">'
+            f'<label class="chk-box"><input type="checkbox" data-slug="{e(p["slug"])}" aria-label="Mark {e(p["title"])} as done"></label>'
+            f'<div class="chk-tx"><a class="chk-t" href="practice/{p["slug"]}.html">{e(p["title"])}</a>'
+            f'<p class="chk-i">{e(_clean_text(p["intent"]))}</p></div>'
+            f'<span class="chk-c">{e(p["cat"])}</span></li>'
+            for p in items
+        )
+        sections += (
+            f'<section class="chk-tier" id="{tid}" aria-labelledby="h-{tid}">'
+            f'<h2 id="h-{tid}">{e(label)} <span>{len(items)}</span></h2>'
+            f'<p class="chk-sub">{e(desc)}</p>'
+            f'<ol class="chk-list">{rows}</ol></section>'
+        )
+    body = f'''
+<div class="reader wrap">
+<article class="entry-page" id="checklist">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="practices.html">Engineering practices</a> / Readiness checklist</nav>
+  <h1>ML Engineering Readiness Checklist</h1>
+  <p class="sub">All {len(practices)} empirical SE4ML practices grouped by adoption tier. Progress saves locally in your browser.</p>
+  <p class="sub see">Compare adoption across teams in the <a href="adoption.html">adoption atlas</a>, or read the <a href="mlops-ai-engineering.html">MLOps &amp; AI engineering guide</a>.</p>
+  <div class="chk-bar" role="region" aria-label="Checklist actions">
+    <span id="chk-count" class="chk-count" aria-live="polite">0 / {len(practices)} checked</span>
+    <div class="chk-actions">
+      <button type="button" id="chk-copy" class="chk-btn">Copy as Markdown</button>
+      <button type="button" id="chk-print" class="chk-btn">Print / PDF</button>
+      <button type="button" id="chk-clear" class="chk-btn" hidden>Reset</button>
+    </div>
+  </div>
+  {sections}
+</article>
+</div>
+{crail(toc)}'''
+    c_url = f'{SITE_URL}/checklist.html'
+    c_title = f'Machine Learning Engineering Checklist: {len(practices)} Practices · SE4ML'
+    c_desc = f'Interactive, printable checklist of {len(practices)} empirical machine learning engineering practices grouped by adoption tier—Basic, Medium, Advanced, and AI/MLOps.'
+    c_ld = graph_head([
+        ORG,
+        {
+            '@type': 'CollectionPage',
+            'name': c_title,
+            'description': c_desc,
+            'url': c_url,
+            'dateModified': today,
+            'isPartOf': {'@id': f'{SITE_URL}/#website'},
+            'publisher': {'@id': ORG['@id']},
+            'mainEntity': {
+                '@type': 'ItemList',
+                'numberOfItems': len(practices),
+                'itemListElement': [
+                    {'@type': 'ListItem', 'position': idx, 'name': p['title'], 'url': f'{SITE_URL}/practice/{p["slug"]}.html'}
+                    for idx, p in enumerate(practices, 1)
+                ],
+            },
+            'inLanguage': 'en',
+        },
+        breadcrumbs([
+            ('Engineering practices', f'{SITE_URL}/practices.html'),
+            ('Readiness checklist', c_url),
+        ]),
+    ])
+    page('checklist.html', c_title, c_desc, body, 'practices.html', 'entry-pg', head=c_ld)
+
+
+def guide_links(slugs):
+    out = []
+    for slug in slugs:
+        assert slug in BYSLUG, f'Unknown practice slug in mlops_guide_page: {slug}'
+        q = BYSLUG[slug]
+        out.append(f'<li><a href="practice/{q["slug"]}.html"><span class="c">{e(q["cat"])}</span><span class="t">{e(q["title"])}</span><span class="arr" aria-hidden="true">→</span></a></li>')
+    return '<ul class="rel">' + ''.join(out) + '</ul>'
+
+
+def mlops_guide_page():
+    today = datetime.date.today().isoformat()
+    toc = [
+        ('foundation', 'Empirical foundation'),
+        ('data-versioning', 'Data & versioning'),
+        ('mlops-cicd', 'MLOps & CI/CD'),
+        ('observability', 'Observability & feedback'),
+        ('llm-systems', 'LLM systems & cost'),
+        ('responsible-ai', 'Responsible AI & governance'),
+        ('agentic-coding', 'Agentic coding'),
+        ('faq', 'FAQ'),
+    ]
+    body = f'''
+<div class="reader wrap">
+<article class="entry-page">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="practices.html">Engineering practices</a> / MLOps &amp; AI Engineering</nav>
+  <h1>MLOps &amp; AI Engineering Best Practices</h1>
+  <p class="facts">Updated {time_tag(today)} · Synthesis of {len(practices)} practices, 108 papers (2022–2025), and {len(patterns)} agentic patterns</p>
+  <div class="intent key"><h2 class="lab">Overview</h2><p>How the SE4ML empirical catalogue of {len(practices)} practices connects to modern MLOps pipelines, LLM-based agentic systems, inference cost governance, and EU trustworthy AI requirements.</p></div>
+  <div class="read">
+    <h2 id="foundation">Empirical foundation (2020–2026)</h2>
+    <p>SE4ML started with a catalogue of engineering best practices for machine learning validated through a global practitioner survey and published in the <em>Journal of Systems and Software</em>. The survey produced empirical <a href="adoption.html">adoption data</a>, a three-tier <a href="ranking.html">difficulty ranking</a> (12 Basic, 18 Medium, 16 Advanced), and groupings by observed <a href="effects.html">engineering effects</a> and <a href="eu.html">EU guidelines for trustworthy AI</a>.</p>
+    <p>A follow-up study analyzed <strong>108 articles published between 2022 and 2025</strong> (<a href="writing/2025-five-y.html">trends and challenges</a>), expanding the catalogue to <strong>{len(practices)} practices</strong> by adding 11 practices focused on observability, layered guardrails, verification layers, fallback architectures, inference cost, and Responsible AI governance. In 2026, a companion <a href="patterns.html">pattern language of {len(patterns)} patterns</a> captured disciplined human-AI development workflows for agentic coding.</p>
+    <p>If you want a practical starting point, open the <a href="checklist.html">ML Engineering Readiness Checklist</a> (printable and copyable as Markdown) or browse the full <a href="practices.html">catalogue of {len(practices)} practices</a>.</p>
+
+    <h2 id="data-versioning">Data engineering and artifact versioning</h2>
+    <p>Model reliability depends on data validation, controlled labelling, and reproducible pipelines that version data, configurations, features, and training scripts alongside code. Our <a href="writing/2025-five-y-p2.html">analysis of recent ML engineering practices</a> highlights persistent gaps in data engineering and pipeline reproducibility.</p>
+    {guide_links(['01-sanity_check', '01-input-data-complete', '01-reusable_data_clean', '01-data-label', '02-data_version', '02-test_feature_extractor', '02-doc_features', '02-archive_old_feature'])}
+
+    <h2 id="mlops-cicd">MLOps automation, CI/CD, and production deployment</h2>
+    <p>Shipping ML reliably extends standard software engineering automation—static analysis, regression tests, and continuous integration—into model packaging, shadow evaluation, automatic rollbacks, and closed-loop retraining pipelines. See our systematic review of 23 articles in <a href="writing/2025-mlops.html">Insights into Recent MLOps practices</a>.</p>
+    {guide_links(['03-cont-int', '03-regr_test', '03-use_static_analysis', '04-auto_model_packaging', '04-shadow_models_prod', '04-rollback_models_prod', '04-data-pipeline-feedback'])}
+
+    <h2 id="observability">ML observability, drift, and feedback loops</h2>
+    <p>Because ML systems degrade without throwing conventional exceptions, production operations require continuous monitoring, skew checks, versioned prediction logging, audit trails, and explicit user-feedback loops.</p>
+    {guide_links(['04-observability', '04-monitor_models_prod', '04-dist_skew', '04-log_production', '04-user-feedback', '04-audit_trails'])}
+
+    <h2 id="llm-systems">LLM systems, guardrails, and inference cost</h2>
+    <p>Foundation models and <a href="writing/2025-agentic.html">LLM-based agentic systems</a> shift engineering effort toward separating deterministic code from probabilistic outputs, applying layered guardrails, verifying outputs independently, designing resilient fallbacks, and governing inference efficiency and cost. For systems-level depth across hardware, parallelism, serving, and evaluation, explore the <a href="courses.html">frontier ML systems course</a>.</p>
+    {guide_links(['03-deterministic', '04-guardrails', '04-verification-layer', '04-fallback-architecture', '02-efficient-models', '06-inference-cost'])}
+
+    <h2 id="responsible-ai">Responsible AI, quality attributes, and governance</h2>
+    <p>Across the <a href="writing/2025-quality.html">synthesis of 24 academic papers on quality attributes</a>, fairness, safety, and explainability sit alongside traditional accuracy metrics. Governance practices formalize Responsible AI requirements early, establish organizational oversight, manage subgroup bias, produce explainability artifacts, and prepare systems for audits. See also the <a href="eu.html">EU Guidelines for Trustworthy AI mapping</a>.</p>
+    {guide_links(['06-rai-requirements', '06-rai-governance', '06-risk', '06-responsible_ml_ai', '01-social_bias', '02-subgroup_bias', '02-explainability-artifacts', '06-audits'])}
+
+    <h2 id="agentic-coding">Supervised agentic coding</h2>
+    <p>When AI agents take on discovery, specification, implementation, and verification work, repository discipline matters as much as model quality. The <a href="patterns.html">Agentic Coding Pattern Language</a> documents {len(patterns)} patterns—from discovery and specification to verification-first execution, rollback, and cleanup—introduced in <a href="writing/2026-agentic-patterns.html">Towards a Pattern Language for Agentic Coding</a>.</p>
+
+    <h2 id="faq">Frequently asked questions</h2>
+    <h3>How were the SE4ML practices validated?</h3>
+    <p>The initial catalogue was validated via a global practitioner survey measuring adoption across team size, experience, data type, and organization type, and extended with 11 practices drawn from a follow-up analysis of 108 peer-reviewed and arXiv articles published from 2022 to 2025. Results are available in the <a href="adoption.html">adoption atlas</a> and <a href="publications.html">publications list</a>.</p>
+    <h3>Where should a small ML team start?</h3>
+    <p>Start with the 12 most widely adopted practices in the <a href="checklist.html#basic">Foundation (Basic) tier of the readiness checklist</a>, then progress to Medium and Advanced practices as you share pipelines across teams or deploy higher-risk models.</p>
+    <h3>Does the catalogue cover LLMs and agentic AI systems?</h3>
+    <p>Yes. The 11 practices added from the 2022–2025 synthesis address deterministic/probabilistic separation, layered guardrails, independent verification layers, hierarchical fallbacks, observability, and inference cost governance, complemented by the <a href="writing/2025-agentic.html">LLM agentic systems review</a> and the <a href="patterns.html">{len(patterns)} agentic coding patterns</a>.</p>
+    <h3>How does SE4ML map to the EU guidelines for trustworthy AI?</h3>
+    <p>Our <a href="eu.html">EU Guidelines page</a> maps individual practices directly to requirements from the EU High-Level Expert Group on AI, alongside dedicated practices for risk assessments, Responsible AI requirements, organizational governance, and external audits.</p>
+  </div>
+</article>
+</div>
+{crail(toc)}'''
+    g_url = f'{SITE_URL}/mlops-ai-engineering.html'
+    g_title = 'MLOps & AI Engineering Best Practices: 2020–2026 Guide · SE4ML'
+    g_desc = f'How {len(practices)} empirical ML engineering practices, a 108-paper 2022–2025 synthesis, and {len(patterns)} agentic coding patterns map to MLOps, LLM systems, and AI governance.'
+    g_ld = graph_head([
+        ORG,
+        {
+            '@type': 'TechArticle',
+            'headline': 'MLOps & AI Engineering Best Practices',
+            'description': g_desc,
+            'url': g_url,
+            'mainEntityOfPage': g_url,
+            'datePublished': '2026-12-22',
+            'dateModified': today,
+            'author': ORG,
+            'publisher': ORG,
+            'articleSection': 'MLOps and AI Engineering',
+            'inLanguage': 'en',
+        },
+        breadcrumbs([
+            ('Engineering practices', f'{SITE_URL}/practices.html'),
+            ('MLOps & AI Engineering', g_url),
+        ]),
+    ])
+    page('mlops-ai-engineering.html', g_title, g_desc, body, 'practices.html', 'entry-pg', head=g_ld)
     page('404.html', 'Page not found · SE4ML', 'This page does not exist.', f'''
 <div class="reader-grid wrap"><article class="entry-page nf">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="practices.html">Engineering practices</a> / Unknown</nav>
@@ -1431,6 +1611,8 @@ def write_llms_txt():
         '## Key Pages',
         f'- [Home]({SITE_URL}/): Overview of the SE4ML project at LIACS, Leiden University.',
         f'- [Engineering Best Practices]({SITE_URL}/practices.html): Catalogue of {len(practices)} ML engineering practices across six categories.',
+        f'- [ML Engineering Readiness Checklist]({SITE_URL}/checklist.html): Interactive, printable checklist of all {len(practices)} practices grouped by adoption tier (Basic, Medium, Advanced, Recent AI/MLOps).',
+        f'- [MLOps & AI Engineering Best Practices Guide]({SITE_URL}/mlops-ai-engineering.html): Synthesis bridging the {len(practices)} practices, 108 papers (2022–2025), and {len(patterns)} agentic coding patterns.',
         f'- [Agentic Coding Patterns]({SITE_URL}/patterns.html): Pattern language of {len(patterns)} patterns for human-AI software development.',
         f'- [Articles]({SITE_URL}/writing.html): Research articles, literature studies, and survey reports.',
         f'- [Courses]({SITE_URL}/courses.html): Open courses on frontier ML systems engineering.',
@@ -1467,5 +1649,5 @@ def write_llms_txt():
     (ROOT / 'llms.txt').write_text('\n'.join(lines))
 
 
-home(); practices_index(); practice_pages(); patterns_index(); pattern_pages(); writing_index(); article_pages(); adoption_page(); courses_page(); effects_page(); eu_page(); ranking_page(); report_page('report2020'); report_page('automl-report2020'); survey_page(); others(); site_files()
-print('built', 1 + 1 + len(practices) + 1 + len(patterns) + 1 + len(posts) + 11, 'pages')
+home(); practices_index(); practice_pages(); patterns_index(); pattern_pages(); writing_index(); article_pages(); adoption_page(); courses_page(); effects_page(); eu_page(); ranking_page(); report_page('report2020'); report_page('automl-report2020'); survey_page(); others(); checklist_page(); mlops_guide_page(); site_files()
+print('built', len(BUILT) + 1, 'pages')
