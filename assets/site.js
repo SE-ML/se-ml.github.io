@@ -133,4 +133,67 @@
     }, { rootMargin: '0px 0px -70% 0px' });
     heads.forEach(h => io.observe(h));
   }
+
+  // readiness checklist: localStorage state, copy as Markdown, print, reset
+  const chkRoot = document.getElementById('checklist');
+  if (chkRoot) {
+    const KEY = 'seml-checklist';
+    const boxes = [...chkRoot.querySelectorAll('input[type="checkbox"][data-slug]')];
+    const countEl = document.getElementById('chk-count');
+    const clearBtn = document.getElementById('chk-clear');
+    const copyBtn = document.getElementById('chk-copy');
+    const printBtn = document.getElementById('chk-print');
+    let saved = new Set();
+    try { saved = new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch (_) {}
+    const persist = () => { try { localStorage.setItem(KEY, JSON.stringify([...saved])); } catch (_) {} };
+    const sync = () => {
+      let n = 0;
+      boxes.forEach(cb => {
+        const on = saved.has(cb.dataset.slug);
+        cb.checked = on;
+        cb.closest('.chk-row')?.classList.toggle('done', on);
+        if (on) n++;
+      });
+      if (countEl) countEl.textContent = `${n} / ${boxes.length} checked`;
+      if (clearBtn) clearBtn.hidden = n === 0;
+    };
+    chkRoot.addEventListener('change', ev => {
+      const cb = ev.target.closest('input[type="checkbox"][data-slug]');
+      if (!cb) return;
+      if (cb.checked) saved.add(cb.dataset.slug); else saved.delete(cb.dataset.slug);
+      persist();
+      sync();
+    });
+    clearBtn?.addEventListener('click', () => { saved.clear(); persist(); sync(); });
+    printBtn?.addEventListener('click', () => window.print());
+    copyBtn?.addEventListener('click', async () => {
+      const lines = ['# SE4ML — ML Engineering Readiness Checklist', '', 'Source: https://se-ml.github.io/checklist.html', ''];
+      chkRoot.querySelectorAll('.chk-tier').forEach(sec => {
+        const h = sec.querySelector('h2');
+        const label = h ? h.childNodes[0].textContent.trim() : '';
+        lines.push(`## ${label}`, '');
+        sec.querySelectorAll('.chk-row').forEach(row => {
+          const cb = row.querySelector('input[type="checkbox"]');
+          const a = row.querySelector('.chk-t');
+          const intent = row.querySelector('.chk-i')?.textContent.trim() || '';
+          const cat = row.querySelector('.chk-c')?.textContent.trim() || '';
+          const href = a ? `https://se-ml.github.io/${a.getAttribute('href')}` : '';
+          const mark = cb?.checked ? 'x' : ' ';
+          lines.push(`- [${mark}] [${a?.textContent.trim()}](${href}) (${cat}) — ${intent}`);
+        });
+        lines.push('');
+      });
+      const md = lines.join('\n');
+      const prev = copyBtn.textContent;
+      try {
+        await navigator.clipboard.writeText(md);
+        copyBtn.textContent = 'Copied Markdown';
+        setTimeout(() => { copyBtn.textContent = prev; }, 2000);
+      } catch (_) {
+        copyBtn.textContent = 'Copy failed';
+        setTimeout(() => { copyBtn.textContent = prev; }, 2000);
+      }
+    });
+    sync();
+  }
 })();

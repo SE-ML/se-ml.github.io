@@ -5,6 +5,8 @@
 ## Key Pages
 - [Home](https://se-ml.github.io/): Overview of the SE4ML project at LIACS, Leiden University.
 - [Engineering Best Practices](https://se-ml.github.io/practices.html): Catalogue of 57 ML engineering practices across six categories.
+- [ML Engineering Readiness Checklist](https://se-ml.github.io/checklist.html): Interactive, printable checklist of all 57 practices grouped by adoption tier (Basic, Medium, Advanced, Recent AI/MLOps).
+- [MLOps & AI Engineering Best Practices Guide](https://se-ml.github.io/mlops-ai-engineering.html): Synthesis bridging the 57 practices, 108 papers (2022–2025), and 9 agentic coding patterns.
 - [Agentic Coding Patterns](https://se-ml.github.io/patterns.html): Pattern language of 9 patterns for human-AI software development.
 - [Articles](https://se-ml.github.io/writing.html): Research articles, literature studies, and survey reports.
 - [Courses](https://se-ml.github.io/courses.html): Open courses on frontier ML systems engineering.
