@@ -1,0 +1,115 @@
+# SE4ML — Software Engineering for Machine Learning
+
+> Open catalogue of 57 engineering best practices for machine learning, a 9-pattern language for supervised agentic coding, research articles, survey reports, and courses from LIACS, Leiden University.
+
+## Key Pages
+- [Home](https://se-ml.github.io/): Overview of the SE4ML project at LIACS, Leiden University.
+- [Engineering Best Practices](https://se-ml.github.io/practices.html): Catalogue of 57 ML engineering practices across six categories.
+- [Agentic Coding Patterns](https://se-ml.github.io/patterns.html): Pattern language of 9 patterns for human-AI software development.
+- [Articles](https://se-ml.github.io/writing.html): Research articles, literature studies, and survey reports.
+- [Courses](https://se-ml.github.io/courses.html): Open courses on frontier ML systems engineering.
+- [Publications](https://se-ml.github.io/publications.html): Research papers and reports.
+- [Team](https://se-ml.github.io/team.html): Researchers behind SE4ML.
+
+## Engineering Best Practices (57)
+### Data
+- [Use Sanity Checks for All External Data Sources](https://se-ml.github.io/practice/01-sanity_check.html): Avoid invalid or incomplete data being processed.
+- [Check that Input Data is Complete, Balanced and Well Distributed](https://se-ml.github.io/practice/01-input-data-complete.html): Avoid invalid or incomplete data being processed.
+- [Test for Social Bias in Training Data](https://se-ml.github.io/practice/01-social_bias.html): Identify instances of social bias in training data, in order to counteract the effects of bias in trained and deployed models.
+- [Write Reusable Scripts for Data Cleaning and Merging](https://se-ml.github.io/practice/01-reusable_data_clean.html): Avoid untidy data wrangling scripts, reuse code and increase reproducibility.
+- [Ensure Data Labelling is Performed in a Strictly Controlled Process](https://se-ml.github.io/practice/01-data-label.html): Avoid invalid or incomplete labels.
+- [Prevent Discriminatory Data Attributes Used As Model Features](https://se-ml.github.io/practice/01-discriminatory_attributes.html): Avoid building discriminatory practices into machine learning applications.
+- [Use Privacy-Preserving Machine Learning Techniques](https://se-ml.github.io/practice/01-privacy_ml.html): Provide privacy protection for individuals whose data is used in the development of machine learning applications.
+- [Make Data Sets Available on Shared Infrastructure (private or public)](https://se-ml.github.io/practice/01-data-share.html): Avoid data duplication, data bottlenecks, or unnecessary transfer of large data sets.
+
+### Training
+- [Share a Clearly Defined Training Objective within the Team](https://se-ml.github.io/practice/02-train_objective.html): Avoid misunderstandings between multi-disciplinary team members.
+- [Capture the Training Objective in a Metric that is Easy to Measure and Understand](https://se-ml.github.io/practice/02-train_metric.html): Ensure the machine learning objective is easy to measure and it is a good proxy for the true objective.
+- [Test all Feature Extraction Code](https://se-ml.github.io/practice/02-test_feature_extractor.html): Avoid bugs in the feature extraction code.
+- [Assign an Owner to Each Feature and Document its Rationale](https://se-ml.github.io/practice/02-doc_features.html): Enhance feature development, understanding and maintenance.
+- [Actively Remove or Archive Features That are Not Used](https://se-ml.github.io/practice/02-archive_old_feature.html): Avoid technical debt caused by unused features.
+- [Employ Interpretable Models When Possible](https://se-ml.github.io/practice/02-interpretable.html): Interpretable models help users, developers, and auditors to understand and account for the results of machine learning applications.
+- [Peer Review Training Scripts](https://se-ml.github.io/practice/02-peer_review_mdl.html): Avoid development errors and bugs.
+- [Enable Parallel Training Experiments](https://se-ml.github.io/practice/02-parallel_training.html): Avoid deadlocks during experimentation.
+- [Automate Feature Generation and Selection](https://se-ml.github.io/practice/02-auto_feat.html): Reduce human effort required to develop, and select features through automation.
+- [Automate Hyper-Parameter Optimisation](https://se-ml.github.io/practice/02-auto_hyperparams.html): Enhance experimentation, performance and fair comparisons between algorithms, by automating hyper-parameter search and model selection.
+- [Automate Configuration of Algorithms or Model Structure](https://se-ml.github.io/practice/02-auto_nas.html): Improve algorithm and model performance by automatically optimising their structures
+- [Continuously Measure Model Quality and Performance](https://se-ml.github.io/practice/02-measure_mdl_quality.html): Detect errors early and improve experimentation agility.
+- [Assess and Manage Subgroup Bias](https://se-ml.github.io/practice/02-subgroup_bias.html): Avoid bias and unfair decisions within subgroups.
+- [Use Versioning for Data, Model, Configurations and Training Scripts](https://se-ml.github.io/practice/02-data_version.html): Improve reproducibility, traceability and compliance.
+- [Share Status and Outcomes of Experiments Within the Team](https://se-ml.github.io/practice/02-share_exp_status.html): Facilitate knowledge transfer, peer review and model assessment.
+- [Use the Most Efficient Models and Optimise for Inference](https://se-ml.github.io/practice/02-efficient-models.html): Avoid overparametrised or energy-inefficient models, and minimise computational cost across the full model lifecycle, from training to large-scale inference.
+- [Produce Explainability Artifacts as First-Class Training Outputs](https://se-ml.github.io/practice/02-explainability-artifacts.html): Make model behavior systematically understandable to developers, auditors, and stakeholders by generating explanation artifacts as a standard part of every training run.
+
+### Coding
+- [Run Automated Regression Tests](https://se-ml.github.io/practice/03-regr_test.html): Avoid the introduction of bugs in code.
+- [Use Continuous Integration](https://se-ml.github.io/practice/03-cont-int.html): Catch any code integration problems as early as possible.
+- [Use Static Analysis to Check Code Quality](https://se-ml.github.io/practice/03-use_static_analysis.html): Avoid the introduction of code that is difficult to test, maintain, or extend.
+- [Assure Application Security](https://se-ml.github.io/practice/03-security.html): Prevent attackers from stealing or corrupting data, or from disrupting the availability of an application.
+- [Separate Deterministic and Probabilistic Concerns](https://se-ml.github.io/practice/03-deterministic.html): Reduce unnecessary probabilistic complexity by keeping deterministic logic out of ML models.
+
+### Deployment
+- [Automate Model Deployment](https://se-ml.github.io/practice/04-auto_model_packaging.html): Increase the ability to deploy models on demand, which increases availability and scalability.
+- [Enable Shadow Deployment](https://se-ml.github.io/practice/04-shadow_models_prod.html): Test a model's behaviour on production data, without any impact on the service it provides.
+- [Continuously Monitor the Behaviour of Deployed Models](https://se-ml.github.io/practice/04-monitor_models_prod.html): Avoid unintended behaviour in production models.
+- [Perform Checks to Detect Skew between Models](https://se-ml.github.io/practice/04-dist_skew.html): Avoid introducing errors in production pipelines.
+- [Enable Automatic Roll Backs for Production Models](https://se-ml.github.io/practice/04-rollback_models_prod.html): Avoid sub-optimal models in production.
+- [Log Production Predictions with the Model's Version and Input Data](https://se-ml.github.io/practice/04-log_production.html): Enhance debugging, enable traceability, reproducibility, compliance and incident management.
+- [Provide Audit Trails](https://se-ml.github.io/practice/04-audit_trails.html): Allow post-mortem behaviour analysis of the application.
+- [Automate Feedback Loops Between Production Monitoring and Training Pipelines](https://se-ml.github.io/practice/04-data-pipeline-feedback.html): Keep deployed models relevant by closing the loop between production signals and training data pipelines.
+- [Collect and Incentivize User Feedback from Deployed Models](https://se-ml.github.io/practice/04-user-feedback.html): Continuously improve deployed models by systematically collecting and acting on real-world user feedback.
+- [Design Hierarchical Fallback Architectures for Resilient ML Inference](https://se-ml.github.io/practice/04-fallback-architecture.html): Ensure ML systems degrade gracefully under uncertainty, failure, or out-of-distribution inputs rather than producing unreliable outputs.
+- [Build an ML Observability Infrastructure](https://se-ml.github.io/practice/04-observability.html): Make the internal state of ML systems queryable and actionable in production.
+- [Apply Layered Guardrails to ML System Behaviour](https://se-ml.github.io/practice/04-guardrails.html): Constrain the space of possible ML system behaviours and limit blast radius of failures.
+- [Use an Independent Verification Layer for ML Outputs](https://se-ml.github.io/practice/04-verification-layer.html): Catch unsafe, incorrect, or policy-violating ML outputs before they are acted upon.
+
+### Team
+- [Use A Collaborative Development Platform](https://se-ml.github.io/practice/05-collaborative_platform.html): By making consistent use of a collaborative development platform teams can work together more effectively.
+- [Work Against a Shared Backlog](https://se-ml.github.io/practice/05-use_backlog.html): Avoid misunderstandings on the content, priority, and status of tasks.
+- [Communicate, Align, and Collaborate With Others](https://se-ml.github.io/practice/05-communication_collab.html): Ensure alignment with other (development) teams, management, and external stakeholders.
+- [Decide Trade-Offs through Defined Team Process](https://se-ml.github.io/practice/05-tradeoff.html): Define methodology for generation, evaluation, prioritisation and selection of solution alternatives.
+
+### Governance
+- [Establish Responsible AI Values](https://se-ml.github.io/practice/06-code_conduct.html): Explicitly align all stakeholders on the ethical values and constraints of your machine learning application
+- [Perform Risk Assessments](https://se-ml.github.io/practice/06-risk.html): Identify and mitigate possible unintended negative impact of your machine learning application.
+- [Enforce Fairness and Privacy](https://se-ml.github.io/practice/06-responsible_ml_ai.html): Avoid irresponsible use of machine learning and decisions with negative societal impact.
+- [Inform Users on Machine Learning Usage](https://se-ml.github.io/practice/06-alert.html): Make users aware that machine learning is used by the application, what it is used for, and what its limitations are. This allows users to understand better how to use, or not use the application.
+- [Explain Results and Decisions to Users](https://se-ml.github.io/practice/06-explainable.html): Allow users to critically assess the results and decisions of the machine learning application, so they can accept them on an informed basis, or catch possible errors.
+- [Provide Safe Channels to Raise Concerns](https://se-ml.github.io/practice/06-concerns.html): Obtain honest feedback, allowing timely remediation, rather than giving rise to conflict.
+- [Have Your Application Audited](https://se-ml.github.io/practice/06-audits.html): Obtain an independent assessment of the strenghts and weaknesses of your application and engineering processes.
+- [Specify Responsible AI Requirements Before Development Begins](https://se-ml.github.io/practice/06-rai-requirements.html): Surface ethical, fairness, and accountability constraints early, before design decisions make them costly to address.
+- [Establish Organizational Structures for Responsible AI Governance](https://se-ml.github.io/practice/06-rai-governance.html): Embed responsible AI principles into the organization through formal structures, roles, and reporting mechanisms rather than relying on individual goodwill.
+- [Track and Govern AI Inference Costs](https://se-ml.github.io/practice/06-inference-cost.html): Prevent uncontrolled AI inference spend and make cost a first-class engineering concern.
+
+## Agentic Coding Patterns (9)
+- [Agent-Assisted Discovery](https://se-ml.github.io/pattern/01-agent-assisted-discovery.html): Use agents as exploratory instruments before implementation to build a reliable local model of the codebase, domain, and task constraints.
+- [Specification-Driven Development](https://se-ml.github.io/pattern/02-specification-driven-dev.html): State the task declaratively in terms of goals, constraints, context, and acceptance criteria rather than relying on imperative prompts.
+- [Plan-Driven Task Decomposition](https://se-ml.github.io/pattern/03-plan-driven-task-decomposition.html): Translate a validated specification into an ordered plan of atomic tasks, dependencies, scoped context, and verification points before implementation begins.
+- [Incremental Execution](https://se-ml.github.io/pattern/04-incremental-execution.html): Carry out one approved task at a time with immediate verification and checkpointing rather than in large agent-issued batches.
+- [Role-Based Development & Subagents](https://se-ml.github.io/pattern/05-role-based-development.html): Distribute work across agents or sessions with distinct roles, scoped context, and structured handoff rather than relying on one overloaded conversation.
+- [Memory & Context Management](https://se-ml.github.io/pattern/06-memory-context-management.html): Treat context as a controlled input by curating only the relevant code, constraints, examples, and decisions for the current task, while preserving durable knowledge in reusable artefacts.
+- [Verification-First Engineering](https://se-ml.github.io/pattern/07-verification-first.html): Make verification the dominant control loop around each agent step through executable checks, diff review, and scrutiny of unnecessary complexity.
+- [Rollback & Reversibility](https://se-ml.github.io/pattern/08-rollback-reversibility.html): Build recovery into the workflow through checkpoints, isolated branches, worktrees, and other rollback targets before failures occur.
+- [Cleanup & Hygiene](https://se-ml.github.io/pattern/09-cleanup-hygiene.html): Make cleanup an explicit part of the workflow so repositories are left in a clean, reviewable, and maintainable state after agent work.
+
+## Research Articles (11)
+- [Towards a Pattern Language for Agentic Coding](https://se-ml.github.io/writing/2026-agentic-patterns.html) (2026-05-23): Agentic coding is now an engineering practice rather than a novelty. This article studies its recurrent failure modes and proposes nine foundational patterns for disciplined human-AI software development.
+- [Quality Attributes for ML-Enabled Systems: A Research Synthesis](https://se-ml.github.io/writing/2025-quality.html) (2025-12-25): A synthesis of 24 academic papers examining quality attributes for ML-enabled systems -- from code quality and testing to fairness, explainability, and supply architectural tactics.
+- [Engineering LLM-Based Agentic Systems](https://se-ml.github.io/writing/2025-agentic.html) (2025-10-28): An exploration of LLM-based agentic systems -- their definitions and taxonomies, architectural patterns for reasoning and planning, responsible guardrails, and interoperability standards.
+- [Insights into Recent MLOps practices](https://se-ml.github.io/writing/2025-mlops.html) (2025-09-01): A systematic analysis of 23 articles on MLOps practices -- covering challenges in automation and tooling, model maintenance and artifact versioning, Responsible AI integration, and underexplored areas like scale, cost management, and foundation model operations.
+- [Insights into Recent Engineering Practices for Machine Learning](https://se-ml.github.io/writing/2025-five-y-p2.html) (2025-06-29): An analysis of emerging ML engineering practices across five domains -- requirements engineering, architectural design, AutoML, data engineering, and Responsible AI -- examining new developments, persistent gaps, and their relation to established practice catalogues.
+- [Machine Learning Engineering Practices in Recent Years: Trends and Challenges](https://se-ml.github.io/writing/2025-five-y.html) (2025-06-03): A follow-up study analyzing 108 articles from 2022-2025 on ML engineering practices -- identifying five major research directions including MLOps, agentic architectures, and Responsible AI, alongside three underrepresented areas in data engineering, scaling, and user feedback.
+- [Why do ML engineers struggle to build trustworthy ML applications?](https://se-ml.github.io/writing/2021-trustworthy.html) (2021-03-08): Why trustworthy machine learning remains hard in practice, and which engineering practices can help address fairness, robustness, and security.
+- [AutoML adoption in software engineering for machine learning](https://se-ml.github.io/writing/2020-automl.html) (2020-12-11): Adoption of AutoML and other practices for applications with ML components.
+- [The 2020 State of Engineering Practices for Machine Learning](https://se-ml.github.io/writing/2020-report2020.html) (2020-07-21): We published the results of our global survey on the adoption of engineering practices for ML teams.
+- [A catalogue of Engineering best practices for Machine Learning](https://se-ml.github.io/writing/2020-catalog.html) (2020-02-26): We published a catalogue of engineering best practices for ML applications.
+- [A global survey on SE4ML](https://se-ml.github.io/writing/2020-survey.html) (2020-01-28): Measuring the adoption of engineering best practices for machine learning.
+
+## Reports and Data
+- [Adoption Atlas](https://se-ml.github.io/adoption.html): Empirical adoption rates across team size, experience, data type, and organisation type.
+- [Ranking](https://se-ml.github.io/ranking.html): Practices grouped by adoption difficulty (basic, medium, advanced).
+- [Effects](https://se-ml.github.io/effects.html): Empirical effects predicted by sets of practices.
+- [EU Guidelines for Trustworthy AI](https://se-ml.github.io/eu.html): Practices mapped to EU trustworthy AI requirements.
+- [2020 State of Engineering Practices Report](https://se-ml.github.io/report2020.html): Global ML engineering survey report.
+- [2020 State of AutoML Adoption Report](https://se-ml.github.io/automl-report2020.html): Global AutoML adoption survey report.
+- [2020 Survey (Closed)](https://se-ml.github.io/survey.html): Archive of the closed survey.
