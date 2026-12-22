@@ -1,0 +1,287 @@
+{
+ "source": "https://xserban.github.io/folia/",
+ "courses": [
+  {
+   "slug": "frontier-systems",
+   "url": "https://xserban.github.io/folia/frontier-systems/",
+   "title": "Frontier-scale ML and LLM systems engineering",
+   "lede": "The systems side of training and serving frontier models: performance accounting, accelerators and fabrics, the compiler and kernel stack, data pipelines, architectures and numerics, distributed training, reliability, post-training, inference and evaluation; for researchers and practitioners preparing for work at frontier labs.",
+   "parts": [
+    {
+     "name": "Part 1: Foundations",
+     "lectures": [
+      {
+       "n": "1.1",
+       "title": "Performance accounting: rooflines, memory and communication bounds",
+       "url": "https://xserban.github.io/folia/frontier-systems/posts/f1-performance-accounting/index.html",
+       "status": "Version 0.24 · 14 Dec 2026 · about 60 min"
+      },
+      {
+       "n": "1.2",
+       "title": "Accelerators and fabrics as the machine model",
+       "url": "https://xserban.github.io/folia/frontier-systems/posts/f1-2-machine-model/index.html",
+       "status": "Version 0.21 · 14 Dec 2026 · about 55 min"
+      },
+      {
+       "n": "1.3",
+       "title": "The software stack from graph to kernel to runtime",
+       "url": "https://xserban.github.io/folia/frontier-systems/posts/f1-3-software-stack/index.html",
+       "status": "Version 0.20 · 14 Dec 2026 · about 30 min"
+      },
+      {
+       "n": "1.4",
+       "title": "Measuring delivered performance and correctness",
+       "url": "https://xserban.github.io/folia/frontier-systems/posts/f1-4-delivered-performance/index.html",
+       "status": "Version 0.24 · 14 Dec 2026 · about 55 min"
+      }
+     ]
+    },
+    {
+     "name": "Part 2: Pretraining data",
+     "lectures": [
+      {
+       "n": "2.1",
+       "title": "From crawl to candidate documents: acquisition, extraction and quality filtering",
+       "url": "https://xserban.github.io/folia/frontier-systems/posts/f2-crawl-to-documents/index.html",
+       "status": "Version 0.14 · 14 Dec 2026 · about 55 min"
+      },
+      {
+       "n": "2.2",
+       "title": "Matching text at scale: deduplication, decontamination and membership inference",
+       "url": "https://xserban.github.io/folia/frontier-systems/posts/f2-2-matching-text/index.html",
+       "status": "Version 0.12 · 14 Dec 2026 · about 50 min"
+      },
+      {
+       "n": "2.3",
+       "title": "Allocating the token budget: repetition, mixing, synthetic data and annealing curricula",
+       "url": "https://xserban.github.io/folia/frontier-systems/posts/f2-3-token-budget/index.html",
+       "status": "Version 0.13 · 14 Dec 2026 · about 75 min"
+      },
+      {
+       "n": "2.4",
+       "title": "From documents to batches: tokenization, storage formats and deterministic data loading",
+       "url": "https://xserban.github.io/folia/frontier-systems/posts/f2-4-documents-to-batches/index.html",
+       "status": "Version 0.13 · 14 Dec 2026 · about 50 min"
+      }
+     ]
+    },
+    {
+     "name": "Part 3: Architectures, numerics and kernels",
+     "lectures": [
+      {
+       "n": "3.1",
+       "title": "The decoder block: normalization, residual streams, positional encoding and instability diagnostics",
+       "url": "https://xserban.github.io/folia/frontier-systems/posts/f3-decoder-block/index.html",
+       "status": "Version 0.14 · 14 Dec 2026 · about 60 min"
+      },
+      {
+       "n": "3.2",
+       "title": "Attention and its alternatives: KV cache, trainable sparse attention and linear-recurrent hybrids",
+       "url": "https://xserban.github.io/folia/frontier-systems/posts/f3-2-attention-and-alternatives/index.html",
+       "status": "Version 0.13 · 14 Dec 2026 · about 60 min"
+      },
+      {
+       "n": "3.3",
+       "title": "Sparse experts, hyperparameter transfer and optimizers at scale",
+       "url": "https://xserban.github.io/folia/frontier-systems/posts/f3-3-experts-and-optimizers/index.html",
+       "status": "Version 0.12 · 14 Dec 2026 · about 60 min"
+      },
+      {
+       "n": "3.4",
+       "title": "Low-precision training and kernels for asymmetric hardware",
+       "url": "https://xserban.github.io/folia/frontier-systems/posts/f3-4-low-precision-kernels/index.html",
+       "status": "Version 0.19 · 14 Dec 2026 · about 60 min"
+      }
+     ]
+    },
+    {
+     "name": "Part 4: Distributed training",
+     "lectures": [
+      {
+       "n": "4.1",
+       "title": "Sharded data parallelism and memory: ZeRO and FSDP, offloading and recomputation",
+       "url": "https://xserban.github.io/folia/frontier-systems/posts/f4-sharded-data-parallelism/index.html",
+       "status": "Version 0.21 · 14 Dec 2026 · about 60 min"
+      },
+      {
+       "n": "4.2",
+       "title": "Splitting the layer and the sequence: tensor, sequence and context parallelism",
+       "url": "https://xserban.github.io/folia/frontier-systems/posts/f4-2-tensor-sequence-context/index.html",
+       "status": "Version 0.15 · 14 Dec 2026 · about 55 min"
+      },
+      {
+       "n": "4.3",
+       "title": "Pipeline schedules: bubbles, activation memory and the zero-bubble family",
+       "url": "https://xserban.github.io/folia/frontier-systems/posts/f4-3-pipeline-schedules/index.html",
+       "status": "Version 0.14 · 14 Dec 2026 · about 55 min"
+      },
+      {
+       "n": "4.4",
+       "title": "Expert parallelism and communication runtimes: all-to-all, overlap and GPU-initiated networking",
+       "url": "https://xserban.github.io/folia/frontier-systems/posts/f4-4-experts-and-comm-runtimes/index.html",
+       "status": "Version 0.18 · 14 Dec 2026 · about 60 min"
+      },
+      {
+       "n": "4.5",
+       "title": "Composing parallelism at frontier scale: placement, auto-parallelization, low-communication training and case studies",
+       "url": "https://xserban.github.io/folia/frontier-systems/posts/f4-5-composing-parallelism/index.html",
+       "status": "Version 0.17 · 14 Dec 2026 · about 50 min"
+      }
+     ]
+    },
+    {
+     "name": "Part 5: Reliability and fault tolerance",
+     "lectures": [
+      {
+       "n": "5.1",
+       "title": "Failure at scale: rates, causes, and the hardware fault surface",
+       "url": "https://xserban.github.io/folia/frontier-systems/posts/f5-failure-at-scale/index.html",
+       "status": "Version 0.15 · 14 Dec 2026 · about 50 min"
+      },
+      {
+       "n": "5.2",
+       "title": "Checkpointing and effective training time: from Young–Daly to in-memory and replicated checkpoints",
+       "url": "https://xserban.github.io/folia/frontier-systems/posts/f5-2-checkpointing/index.html",
+       "status": "Version 0.15 · 14 Dec 2026 · about 45 min"
+      },
+      {
+       "n": "5.3",
+       "title": "Detection, localisation and recovery of failures in large training jobs",
+       "url": "https://xserban.github.io/folia/frontier-systems/posts/f5-3-detection-recovery/index.html",
+       "status": "Version 0.15 · 14 Dec 2026 · about 45 min"
+      },
+      {
+       "n": "5.4",
+       "title": "Silent data corruption: prevalence, signatures, detection and verification",
+       "url": "https://xserban.github.io/folia/frontier-systems/posts/f5-4-silent-data-corruption/index.html",
+       "status": "Version 0.12 · 14 Dec 2026 · about 45 min"
+      }
+     ]
+    },
+    {
+     "name": "Part 6: Post-training and reasoning RL systems",
+     "lectures": [
+      {
+       "n": "6.1",
+       "title": "Mid-training and long-context extension: recipes and effective context",
+       "url": "https://xserban.github.io/folia/frontier-systems/posts/f6-midtraining-context/index.html",
+       "status": "Version 0.14 · 14 Dec 2026 · about 35 min"
+      },
+      {
+       "n": "6.2",
+       "title": "Preference optimization and alignment pipelines: from RLHF to DPO, AI feedback and distillation",
+       "url": "https://xserban.github.io/folia/frontier-systems/posts/f6-2-preference-optimization/index.html",
+       "status": "Version 0.12 · 14 Dec 2026 · about 45 min"
+      },
+      {
+       "n": "6.3",
+       "title": "Reinforcement learning with verifiable rewards: group-relative policy optimization, reward models and reward hacking",
+       "url": "https://xserban.github.io/folia/frontier-systems/posts/f6-3-rlvr/index.html",
+       "status": "Version 0.13 · 14 Dec 2026 · about 50 min"
+      },
+      {
+       "n": "6.4",
+       "title": "Agentic reinforcement learning: environment factories, sandboxes and multi-turn credit assignment",
+       "url": "https://xserban.github.io/folia/frontier-systems/posts/f6-4-agentic-rl/index.html",
+       "status": "Version 0.13 · 14 Dec 2026 · about 45 min"
+      },
+      {
+       "n": "6.5",
+       "title": "Distributed RL systems: placement, asynchrony and weight synchronization",
+       "url": "https://xserban.github.io/folia/frontier-systems/posts/f6-5-distributed-rl/index.html",
+       "status": "Version 0.13 · 14 Dec 2026 · about 45 min"
+      },
+      {
+       "n": "6.6",
+       "title": "Training-inference mismatch: numerical integrity of the RL loop",
+       "url": "https://xserban.github.io/folia/frontier-systems/posts/f6-6-training-inference-mismatch/index.html",
+       "status": "Version 0.13 · 14 Dec 2026 · about 45 min"
+      }
+     ]
+    },
+    {
+     "name": "Part 7: Large-scale inference systems",
+     "lectures": [
+      {
+       "n": "7.1",
+       "title": "The serving engine: the decode roofline, latency objectives, batching and graph capture",
+       "url": "https://xserban.github.io/folia/frontier-systems/posts/f7-serving-engine/index.html",
+       "status": "Version 0.13 · 14 Dec 2026 · about 50 min"
+      },
+      {
+       "n": "7.2",
+       "title": "The KV cache as managed memory: sizing, quantization, eviction and tiered offload",
+       "url": "https://xserban.github.io/folia/frontier-systems/posts/f7-2-kv-cache/index.html",
+       "status": "Version 0.12 · 14 Dec 2026 · about 45 min"
+      },
+      {
+       "n": "7.3",
+       "title": "Serving across machines: prefill–decode disaggregation, wide expert parallelism, and configuration search",
+       "url": "https://xserban.github.io/folia/frontier-systems/posts/f7-3-disaggregated-serving/index.html",
+       "status": "Version 0.13 · 14 Dec 2026 · about 50 min"
+      },
+      {
+       "n": "7.4",
+       "title": "Speculative, parallel and diffusion decoding",
+       "url": "https://xserban.github.io/folia/frontier-systems/posts/f7-4-speculative-decoding/index.html",
+       "status": "Version 0.13 · 14 Dec 2026 · about 50 min"
+      },
+      {
+       "n": "7.5",
+       "title": "Inference quantisation: outliers, rotations and low-precision kernels",
+       "url": "https://xserban.github.io/folia/frontier-systems/posts/f7-5-inference-quantization/index.html",
+       "status": "Version 0.13 · 14 Dec 2026 · about 45 min"
+      },
+      {
+       "n": "7.6",
+       "title": "Running the fleet: control planes, cold start, multi-tenancy, failures and output correctness",
+       "url": "https://xserban.github.io/folia/frontier-systems/posts/f7-6-fleet-operations/index.html",
+       "status": "Version 0.13 · 14 Dec 2026 · about 55 min"
+      }
+     ]
+    },
+    {
+     "name": "Part 8: Evaluation, observability, cost and governance",
+     "lectures": [
+      {
+       "n": "8.1",
+       "title": "The statistics of an evaluation score: standard errors, small samples, repeated trials, and item difficulty",
+       "url": "https://xserban.github.io/folia/frontier-systems/posts/f8-score-statistics/index.html",
+       "status": "Version 0.15 · 14 Dec 2026 · about 45 min"
+      },
+      {
+       "n": "8.2",
+       "title": "Measuring without ground truth: preference leaderboards, LLM judges, and prediction-powered inference",
+       "url": "https://xserban.github.io/folia/frontier-systems/posts/f8-2-judges-and-leaderboards/index.html",
+       "status": "Version 0.12 · 14 Dec 2026 · about 45 min"
+      },
+      {
+       "n": "8.3",
+       "title": "Benchmarks and evaluation harnesses: harness effects, sandboxed grading, and benchmark validity over time",
+       "url": "https://xserban.github.io/folia/frontier-systems/posts/f8-3-benchmarks-harnesses/index.html",
+       "status": "Version 0.13 · 14 Dec 2026 · about 55 min"
+      },
+      {
+       "n": "8.4",
+       "title": "Watching outputs in production: telemetry, semantic uncertainty, and incident diagnosis",
+       "url": "https://xserban.github.io/folia/frontier-systems/posts/f8-4-production-monitoring/index.html",
+       "status": "Version 0.12 · 14 Dec 2026 · about 45 min"
+      },
+      {
+       "n": "8.5",
+       "title": "Bounding what a deployed model can do: guard classifiers, capability confinement, automated red-teaming, and deployment monitors",
+       "url": "https://xserban.github.io/folia/frontier-systems/posts/f8-5-guardrails-and-monitors/index.html",
+       "status": "Version 0.12 · 14 Dec 2026 · about 45 min"
+      },
+      {
+       "n": "8.6",
+       "title": "Accounting for a deployment: cost per outcome, model routing, energy, and reporting obligations",
+       "url": "https://xserban.github.io/folia/frontier-systems/posts/f8-6-deployment-accounting/index.html",
+       "status": "Version 0.11 · 14 Dec 2026 · about 50 min"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,150 @@
+{
+ "effects": {
+  "url": "https://se-ml.github.io/effects",
+  "title": "Effects of the practices",
+  "body": "<p>Using the <a href=\"https://se-ml.github.io/survey\">survey</a> responses, we analysed the relationship between sets of practices and four desired effects.\nWe found out that the effect can be predicted with high accuracy from the following sets of practices (read more about the method in our <a href=\"https://arxiv.org/abs/2007.14130\">publication</a>).</p>\n<h4>Agility</h4>\n\n<ul>\n<li> <a href=\"https://se-ml.github.io/best_practices/02-parallel_training/\">Enable Parallel Training Experiments</a> </li>\n<li> <a href=\"https://se-ml.github.io/best_practices/03-cont-int/\">Use Continuous Integration</a> </li>\n<li> <a href=\"https://se-ml.github.io/best_practices/04-auto_model_packaging/\">Automate Model Deployment</a> </li>\n<li> <a href=\"https://se-ml.github.io/best_practices/04-shadow_models_prod/\">Enable Shadow Deployment</a> </li>\n<li> <a href=\"https://se-ml.github.io/best_practices/04-monitor_models_prod/\">Continuously Monitor the Behaviour of Deployed Models</a> </li>\n<li> <a href=\"https://se-ml.github.io/best_practices/04-rollback_models_prod/\">Enable Automatic Roll Backs for Production Models</a> </li>\n<li> <a href=\"https://se-ml.github.io/best_practices/05-communication_collab/\">Communicate, Align, and Collaborate With Others</a> </li>\n</ul>\n<h4>Software quality</h4>\n\n<ul>\n<li> <a href=\"https://se-ml.github.io/best_practices/02-doc_features/\">Assign an Owner to Each Feature and Document its Rationale</a> </li>\n<li> <a href=\"https://se-ml.github.io/best_practices/02-archive_old_feature/\">Actively Remove or Archive Features That are Not Used</a> </li>\n<li> <a href=\"https://se-ml.github.io/best_practices/02-peer_review_mdl/\">Peer Review Training Scripts</a> </li>\n<li> <a href=\"https://se-ml.github.io/best_practices/03-regr_test/\">Run Automated Regression Tests</a> </li>\n<li> <a href=\"https://se-ml.github.io/best_practices/03-cont-int/\">Use Continuous Integration</a> </li>\n<li> <a href=\"https://se-ml.github.io/best_practices/03-use_static_analysis/\">Use Static Analysis to Check Code Quality</a> </li>\n</ul>\n<h4>Team Effectiveness</h4>\n\n<ul>\n<li> <a href=\"https://se-ml.github.io/best_practices/02-train_objective/\">Share a Clearly Defined Training Objective within the Team</a> </li>\n<li> <a href=\"https://se-ml.github.io/best_practices/05-collaborative_platform/\">Use A Collaborative Development Platform</a> </li>\n<li> <a href=\"https://se-ml.github.io/best_practices/05-use_backlog/\">Work Against a Shared Backlog</a> </li>\n<li> <a href=\"https://se-ml.github.io/best_practices/05-communication_collab/\">Communicate, Align, and Collaborate With Others</a> </li>\n</ul>\n<h4>Traceability</h4>\n\n<ul>\n<li> <a href=\"https://se-ml.github.io/best_practices/01-reusable_data_clean/\">Write Reusable Scripts for Data Cleaning and Merging</a> </li>\n<li> <a href=\"https://se-ml.github.io/best_practices/01-data-share/\">Make Data Sets Available on Shared Infrastructure (private or public)</a> </li>\n<li> <a href=\"https://se-ml.github.io/best_practices/02-data_version/\">Use Versioning for Data, Model, Configurations and Training Scripts</a> </li>\n<li> <a href=\"https://se-ml.github.io/best_practices/04-monitor_models_prod/\">Continuously Monitor the Behaviour of Deployed Models</a> </li>\n<li> <a href=\"https://se-ml.github.io/best_practices/04-log_production/\">Log Production Predictions with the Model's Version and Input Data</a> </li>\n<li> <a href=\"https://se-ml.github.io/best_practices/05-use_backlog/\">Work Against a Shared Backlog</a> </li>\n</ul>",
+  "groups": [
+   {
+    "name": "Agility",
+    "practices": [
+     "02-parallel_training",
+     "03-cont-int",
+     "04-auto_model_packaging",
+     "04-shadow_models_prod",
+     "04-monitor_models_prod",
+     "04-rollback_models_prod",
+     "05-communication_collab"
+    ]
+   },
+   {
+    "name": "Software quality",
+    "practices": [
+     "02-doc_features",
+     "02-archive_old_feature",
+     "02-peer_review_mdl",
+     "03-regr_test",
+     "03-cont-int",
+     "03-use_static_analysis"
+    ]
+   },
+   {
+    "name": "Team Effectiveness",
+    "practices": [
+     "02-train_objective",
+     "05-collaborative_platform",
+     "05-use_backlog",
+     "05-communication_collab"
+    ]
+   },
+   {
+    "name": "Traceability",
+    "practices": [
+     "01-reusable_data_clean",
+     "01-data-share",
+     "02-data_version",
+     "04-monitor_models_prod",
+     "04-log_production",
+     "05-use_backlog"
+    ]
+   }
+  ],
+  "embed": null,
+  "figure": null,
+  "images": []
+ },
+ "eu": {
+  "url": "https://se-ml.github.io/eu",
+  "title": "EU Guidelines for Trustworthy AI",
+  "body": "<p>In order to avoid unintentional harm that improper development of AI technologies can have on the society, the European Commission, through the High-Level expert group on AI, published a series guidelines and checklists for development of trustworthy AI.</p>\n<p>By analysing the guidelines, we found out they do not specify actions to be taken by those involved in building AI systems.\nIn order to increase the actionability of the guidelines, we made efforts to extend our catalogue of practices with new practices that address the EU requirements for trustworthy AI.</p>\n<p>In particular, we focused on a major sub-field of AI, called machine learning (ML).\nBy analysing the academic and grey literature, we extracted 14 operational practices for trustworthy ML that address the 7 requirements for trustworthy AI from the picture above as follows:</p>\n<h4>Human agency and oversight</h4>\n\n<ul>\n<li> <a href=\"https://se-ml.github.io/best_practices/02-interpretable/\">Employ Interpretable Models When Possible</a> </li>\n<li> <a href=\"https://se-ml.github.io/best_practices/05-tradeoff/\">Decide Trade-Offs through Defined Team Process</a> </li>\n</ul>\n<h4>Technical robustness and safety</h4>\n\n<ul>\n<li> <a href=\"https://se-ml.github.io/best_practices/03-security/\">Assure Application Security</a> </li>\n<li> <a href=\"https://se-ml.github.io/best_practices/06-risk/\">Perform Risk Assessments</a> </li>\n</ul>\n<h4>Privacy and Data Governance</h4>\n\n<ul>\n<li> <a href=\"https://se-ml.github.io/best_practices/01-privacy_ml/\">Use Privacy-Preserving Machine Learning Techniques</a> </li>\n</ul>\n<h4>Transparency</h4>\n\n<ul>\n<li> <a href=\"https://se-ml.github.io/best_practices/06-code_conduct/\">Establish Responsible AI Values</a> </li>\n<li> <a href=\"https://se-ml.github.io/best_practices/06-alert/\">Inform Users on Machine Learning Usage</a> </li>\n<li> <a href=\"https://se-ml.github.io/best_practices/06-explainable/\">Explain Results and Decisions to Users</a> </li>\n<li> <a href=\"https://se-ml.github.io/best_practices/06-concerns/\">Provide Safe Channels to Raise Concerns</a> </li>\n</ul>\n<h4>Diversity, Non-Discrimination and Fairness</h4>\n\n<ul>\n<li> <a href=\"https://se-ml.github.io/best_practices/01-social_bias/\">Test for Social Bias in Training Data</a> </li>\n<li> <a href=\"https://se-ml.github.io/best_practices/01-discriminatory_attributes/\">Prevent Discriminatory Data Attributes Used As Model Features</a> </li>\n<li> <a href=\"https://se-ml.github.io/best_practices/02-subgroup_bias/\">Assess and Manage Subgroup Bias</a> </li>\n</ul>\n<h4>Accountability</h4>\n\n<ul>\n<li> <a href=\"https://se-ml.github.io/best_practices/04-audit_trails/\">Provide Audit Trails</a> </li>\n<li> <a href=\"https://se-ml.github.io/best_practices/06-audits/\">Have Your Application Audited</a> </li>\n</ul>",
+  "groups": [
+   {
+    "name": "Human agency and oversight",
+    "practices": [
+     "02-interpretable",
+     "05-tradeoff"
+    ]
+   },
+   {
+    "name": "Technical robustness and safety",
+    "practices": [
+     "03-security",
+     "06-risk"
+    ]
+   },
+   {
+    "name": "Privacy and Data Governance",
+    "practices": [
+     "01-privacy_ml"
+    ]
+   },
+   {
+    "name": "Transparency",
+    "practices": [
+     "06-code_conduct",
+     "06-alert",
+     "06-explainable",
+     "06-concerns"
+    ]
+   },
+   {
+    "name": "Diversity, Non-Discrimination and Fairness",
+    "practices": [
+     "01-social_bias",
+     "01-discriminatory_attributes",
+     "02-subgroup_bias"
+    ]
+   },
+   {
+    "name": "Accountability",
+    "practices": [
+     "04-audit_trails",
+     "06-audits"
+    ]
+   }
+  ],
+  "embed": null,
+  "figure": {
+   "src": "https://se-ml.github.io/assets/img/eu.jpg",
+   "caption": "<img src=\"https://se-ml.github.io/assets/img/eu.jpg\" alt=\"\">\n<p>Requirements for trustworthy AI from the High-Level expert group on AI setup by the EU Commission.</p>"
+  },
+  "images": [
+   "/assets/img/eu.jpg"
+  ]
+ },
+ "ranking": {
+  "url": "https://se-ml.github.io/ranking",
+  "title": "Ranking the Practices by Adoption",
+  "body": "<p>Using the results from our <a href=\"https://se-ml.github.io/survey\">survey</a>, we ranked the practices based on three level of difficulty: basic, medium and advanced.</p>\n<p>The ranking algorithm computes, for each practice, the percentage of “Completely” answers (corresponding to at least high adoption of a practice), the percentage of “Completely + Mostly” answers (corresponding to at least medium adoption of a practice) and the percentage of “Completely + Mostly + Partially” answers (corresponding to at least low adoption of a practice).</p>\n<p>The final rank is the average of: the practice rank on at least high, its rank on at least medium, and its rank on at least low adoption.\nBy accumulating the answers in this manner, we expect to cancel out the noise stemming from fuzzy boundaries between subsequent answer types or the relative unachievability of complete adoption of a particular practice.</p>\n<p>We split the list of ranked practice in 3 percentiles corresponding to “basic” (first group with high adoption), “medium” (second group) and “advanced” (third group with low adoption).</p>",
+  "groups": [],
+  "embed": null,
+  "figure": null,
+  "images": []
+ },
+ "report2020": {
+  "url": "https://se-ml.github.io/report2020",
+  "title": "The 2020 State of Engineering Practices for Machine Learning",
+  "body": "<p>In <strong>The 2020 State of Engineering Practices for Machine Learning</strong> we present the findings of our global survey among ML teams.</p>\n<p>Our study revealed:</p>\n<ul>\n<li>which engineering practices <strong>are most adopted</strong></li>\n<li><strong>what teams</strong> are leading in practice adoption</li>\n<li><strong>which effects</strong> are obtained with which practices</li>\n</ul>\n<p><a href=\"https://se-ml.github.io/assets/pdf/The 2020 State of Engineering Practices Machine Learning.pdf\">Click to download the report.</a></p>\n<p>The practices from the survey are described in more detail in our online <a href=\"https://se-ml.github.io/practices\">catalogue of ML engineering best practices</a>.</p>\n<p>More details about our survey methodology and statistical analysis are available in the scientific article <a href=\"https://se-ml.github.io/publications\">Adoption and Effects of Software Engineering Best Practices in Machine Learning</a>.</p>\n<p>To contribute to future versions of our survey report, please <a href=\"https://se-ml.github.io/survey\">take the survey</a>!</p>",
+  "groups": [],
+  "embed": "https://drive.google.com/file/d/1ve71bZhWlXIjdqdn1A_8elzu-OKrwJex/preview",
+  "figure": null,
+  "images": []
+ },
+ "automl-report2020": {
+  "url": "https://se-ml.github.io/automl-report2020",
+  "title": "The 2020 State of AutoML Adoption",
+  "body": "<p>In <strong>The 2020 State of AutoML Adoption</strong> we present the findings related to AutoML of our global survey among ML teams.</p>\n<p>Our study revealed:</p>\n<ul>\n<li>which types of organisations <strong>adopt AutoML the most</strong></li>\n<li>differences in adoption across <strong>continents</strong></li>\n<li>how <strong>experience</strong> correlates with AutoML adoption</li>\n</ul>\n<p><a href=\"https://se-ml.github.io/assets/pdf/The 2020 State of AutoML Adoption.pdf\">Click to download the report.</a></p>\n<p>More details about our survey methodology and statistical analysis are available in the scientific article <a href=\"https://se-ml.github.io/publications\">Adoption and Effects of Software Engineering Best Practices in Machine Learning</a>.</p>\n<p>To contribute to future versions of our survey report, please <a href=\"https://se-ml.github.io/survey\">take the survey</a>!</p>",
+  "groups": [],
+  "embed": "https://drive.google.com/file/d/1JEsXyy21IFNojJVKDqG4rCnbw8JYGfXv/preview",
+  "figure": null,
+  "images": []
+ },
+ "survey": {
+  "url": "https://se-ml.github.io/survey",
+  "title": "Survey on Engineering Best Practices for Machine Learning",
+  "body": "<p>We are running an online survey to measure the adoption of software engineering practices by teams that develop applications with machine learning components.</p>\n<h3> Please <a href=\"https://leidenuniv.eu.qualtrics.com/jfe/form/SV_4ShLfuUn3bh7Qm9\">take our 10-minute survey</a>. </h3>\n<p>We do not collect any personal information. All answers are processed confidentially.\nWe will share the lessons learnt from the survey through a freely available publication.\n<br><br></p>\n<p>We built the survey by engaging with practitioners and identifying recommended practices in relevant literature.\nBased on this information, we also published an <a href=\"https://github.com/SE-ML/awesome-seml/blob/master/readme.md\">awesome list</a> with the most interesting articles, blogs, whitepapers, and tools that we have come across.\n<br><br></p>\n<p>If you have questions about the survey, or you would like to share feedback on the survey with us after you have taken it, feel free to drop us an <a href=\"mailto:j.m.w.visser@liacs.leidenuniv.nl\">e-mail</a>.\n<br><br></p>\n<p>Please share the survey:\n<br><br></p>\n<p><a href=\"https://twitter.com/intent/tweet?text=This survey on software engineering practices for machine learning applications takes about 7 minutes. Please take the survey and retweet!&amp;url=https://leidenuniv.eu.qualtrics.com/jfe/form/SV_4ShLfuUn3bh7Qm9&amp;hashtags=se4ml\"><i></i> Twitter</a>\n<a href=\"mailto:?subject=Software Engineering for Machine Learning - a quick survey&amp;body=This survey on software engineering practices for machine learning applications takes about 7 minutes. Please take the survey and share the link! %0D%0A%0D%0Ahttps://leidenuniv.eu.qualtrics.com/jfe/form/SV_4ShLfuUn3bh7Qm9\"><i></i> Mail</a>\n<a><i></i> Copy link</a></p>",
+  "groups": [],
+  "embed": null,
+  "figure": null,
+  "images": []
+ }
+}

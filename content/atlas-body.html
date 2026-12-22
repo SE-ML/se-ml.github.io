@@ -1,0 +1,25 @@
+<figure class="fig" id="fig1" aria-labelledby="cap1">
+    <div class="fig-tools">
+      <div class="seg" id="dimSeg"></div>
+      <div class="seg" id="sortSeg"></div>
+    </div>
+    <ul class="legend" id="legend"></ul>
+    <div class="axis-row" aria-hidden="true"><span></span><span></span><svg id="axis"></svg></div>
+    <div id="atlas" role="group" aria-label="Adoption per practice. Use the arrow keys to move between practices and Enter to open the full answers."></div>
+    <figcaption id="cap1"></figcaption>
+    <details class="data"><summary>Data table for Figure 1</summary><div class="tbl" id="tbl"></div></details>
+  </figure>
+
+  <section class="method" aria-labelledby="m-h">
+    <h2 id="m-h">How to read this</h2>
+    <p>Each row is one practice. Each dot is one group of respondents (for example teams of 4 to 5 members); its position is the share of that group answering <i>Mostly</i> or <i>Completely</i> to how far they adopt the practice. The line spans the lowest to the highest group. A long line means the answer depends strongly on the group; a short line means the groups agree.</p>
+    <p>Select a row (click, or Enter) to see the full answers for that practice: four answer levels for every group, in the four breakdowns the live site publishes.</p>
+    <h2>Method and limits</h2>
+    <ul>
+      <li>Source: the adoption charts on the practice pages of se-ml.github.io, as copied into <code>content/site.json</code>. Values are percentages of answers within each group.</li>
+      <li>Derived value: Mostly + Completely, summed per group. No overall rate is computed, because the number of respondents per group is not published.</li>
+      <li>Where Mostly or Completely is missing for a group, that group is left out of the row. This only happens in the data type breakdown (Audio and Graphs, 12 missing values over 10 practices).</li>
+      <li>12 of the 57 practices have no adoption chart on the live site; they are listed without a mark.</li>
+      <li>The spread is descriptive. It is not a test of difference between groups.</li>
+    </ul>
+  </section>

@@ -1,0 +1,33 @@
+{
+ "_note": "Our editorial layer on top of the authors' text (site.json). Edit by hand. Everything here is our wording or our reading of the posts: TO VERIFY with the authors before going live.",
+ "areas": {
+  "Agentic coding": ["2026-agentic-patterns", "2025-agentic"],
+  "Literature studies": ["2025-quality", "2025-mlops", "2025-five-y-p2", "2025-five-y"],
+  "Engineering practices": ["2021-trustworthy", "2020-automl", "2020-catalog"],
+  "Survey": ["2020-report2020", "2020-survey"]
+ },
+ "series": [
+  {
+   "id": "recent-years",
+   "name": "ML engineering in recent years",
+   "name_note": "working title: the posts call themselves a series but give it no name",
+   "parts": ["2025-five-y", "2025-five-y-p2", "2025-mlops", "2025-agentic", "2025-quality"],
+   "labels": ["Overview", "Area 1", "Area 2", "Area 3", "Area 4"],
+   "_check": "five-y says 'first in a series', five-y-p2 'second', mlops 'third part', agentic ALSO 'third part', quality 'fourth and last area'. Order here is by date."
+  }
+ ],
+ "covers": {
+  "_note": "Each cover draws one real number from its post. [motif, n, unit or empty]",
+  "2026-agentic-patterns": ["graph", 9, "patterns"],
+  "2025-quality": ["tiles", 24, "papers"],
+  "2025-agentic": ["orbit", 4, ""],
+  "2025-mlops": ["loop", 23, "articles"],
+  "2025-five-y-p2": ["columns", 5, "domains"],
+  "2025-five-y": ["ticks", 108, "articles"],
+  "2021-trustworthy": ["rings", 3, "concerns"],
+  "2020-automl": ["steps", 4, ""],
+  "2020-report2020": ["checks", 3, ""],
+  "2020-catalog": ["catalogue", 57, "practices"],
+  "2020-survey": ["checks", 3, ""]
+ }
+}
