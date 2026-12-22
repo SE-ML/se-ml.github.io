@@ -4,7 +4,7 @@ Run from anywhere: python3 tools/build.py
 Rule: every text the live site shows stays, verbatim. We only add small things: counts, covers, the series
 navigator, the research-index filters, and the adoption charts redrawn from the same data.
 """
-import html, json, os, re
+import datetime, html, json, os, re
 from collections import Counter, OrderedDict
 from pathlib import Path
 
@@ -32,6 +32,120 @@ def slugify(t):
 
 def plain(s):
     return html.unescape(re.sub(r'<[^>]+>', '', s)).strip()
+
+
+# ---------- SEO / structured data helpers ----------
+ORG = {
+    '@type': 'ResearchOrganization',
+    '@id': f'{SITE_URL}/#organization',
+    'name': 'SE4ML — Software Engineering for Machine Learning',
+    'alternateName': ['SE4ML', 'SE-ML'],
+    'url': f'{SITE_URL}/',
+    'parentOrganization': {
+        '@type': 'EducationalOrganization',
+        'name': 'Leiden Institute of Advanced Computer Science (LIACS), Leiden University',
+        'url': 'https://www.universiteitleiden.nl/en/science/computer-science',
+    },
+}
+
+AUTHOR_URLS = {'Alex Serban': 'https://xserban.github.io/'}
+
+
+def iso_date(text):
+    t = re.sub(r'\s+', ' ', str(text or '')).strip()
+    for fmt, out in (('%B %d, %Y', '%Y-%m-%d'), ('%B, %Y', '%Y-%m'), ('%B %Y', '%Y-%m')):
+        try:
+            return datetime.datetime.strptime(t, fmt).strftime(out)
+        except ValueError:
+            pass
+    return None
+
+
+def parse_authors(text):
+    raw = re.sub(r'\s+', ' ', str(text or '')).strip()
+    if '•' in raw:
+        raw = raw.split('•', 1)[1].strip()
+    names = [n.strip() for n in raw.split(',') if n.strip()]
+    if not names:
+        return {'@id': ORG['@id']}
+    out = []
+    for n in names:
+        person = {'@type': 'Person', 'name': n}
+        if n in AUTHOR_URLS:
+            person['url'] = AUTHOR_URLS[n]
+        out.append(person)
+    return out
+
+
+def _clean_text(s):
+    return re.sub(r'\s+', ' ', plain(s or '')).strip()
+
+
+def meta_desc(primary, fallback='', limit=158):
+    text = _clean_text(primary)
+    fb = _clean_text(fallback)
+    if len(text) < 80 and fb:
+        if text and text[-1] not in '.!?':
+            text += '.'
+        for sent in re.split(r'(?<=[.!?])\s+', fb):
+            if not sent:
+                continue
+            cand = f'{text} {sent}'.strip() if text else sent
+            if len(cand) <= limit:
+                text = cand
+            elif not text or len(text) < 80:
+                text = cand
+                break
+            else:
+                break
+            if len(text) >= 100:
+                break
+    if len(text) <= limit:
+        return text
+    # Trim cleanly on a sentence boundary if >= 80 chars, else word boundary + ellipsis.
+    head = text[:limit]
+    m = list(re.finditer(r'[.!?](?=\s|$)', head))
+    if m and m[-1].end() >= 80:
+        return head[:m[-1].end()].strip()
+    cut = text[:limit - 1].rsplit(' ', 1)[0].rstrip(' ,;:-—–')
+    return cut + '…'
+
+
+def page_title(title, suffix=' · SE4ML'):
+    return title if len(title) > 65 else f'{title}{suffix}'
+
+
+def jsonld_tag(obj):
+    data = json.dumps(obj, ensure_ascii=False).replace('</', '<\\/')
+    return f'<script type="application/ld+json">{data}</script>'
+
+
+def breadcrumbs(items):
+    full = [('Home', f'{SITE_URL}/')] + list(items)
+    return {
+        '@type': 'BreadcrumbList',
+        'itemListElement': [
+            {'@type': 'ListItem', 'position': idx, 'name': name, 'item': url}
+            for idx, (name, url) in enumerate(full, 1)
+        ],
+    }
+
+
+def graph_head(nodes):
+    return jsonld_tag({'@context': 'https://schema.org', '@graph': nodes})
+
+
+def time_tag(date_str):
+    iso = iso_date(date_str)
+    return f'<time datetime="{iso}">{e(date_str)}</time>' if iso else f'<time>{e(date_str)}</time>'
+
+
+def meta_with_time(meta_str):
+    if '•' in meta_str:
+        date_part, rest = meta_str.split('•', 1)
+        return f'{time_tag(date_part.strip())} • {e(rest.strip())}'
+    iso = iso_date(meta_str)
+    return f'<time datetime="{iso}">{e(meta_str.strip())}</time>' if iso else e(meta_str)
 
 
 # ---------- data ----------
@@ -308,7 +422,7 @@ def meter(d):
 
 
 def post_meta(p):
-    bits = [f'<span class="kind">{e(p["area"])}</span>', f'<time>{e(p["date"])}</time>']
+    bits = [f'<span class="kind">{e(p["area"])}</span>', time_tag(p['date'])]
     if p.get('series'):
         s, k = p['series']
         bits.append(f'Series, part {k + 1} of {len(s["posts"])}')
@@ -444,7 +558,21 @@ def home():
   <ul class="rows">{''.join(f'<li><a href="writing/{p["slug"]}.html"><span class="meta">{post_meta(p)}</span><span class="t">{e(p["title"])}</span><span class="arr" aria-hidden="true">→</span></a></li>' for p in rest)}</ul>
 </section>
 '''
-    page('index.html', 'SE4ML: Software Engineering for Machine Learning', 'Engineering best practices for machine learning, a pattern language for agentic coding, and research articles from LIACS, Leiden.', body, cls='home')
+    home_desc = 'Engineering best practices for machine learning, a pattern language for agentic coding, and research articles from LIACS, Leiden.'
+    home_ld = graph_head([
+        ORG,
+        {
+            '@type': 'WebSite',
+            '@id': f'{SITE_URL}/#website',
+            'name': 'SE4ML: Software Engineering for Machine Learning',
+            'alternateName': ['SE4ML', 'SE-ML'],
+            'url': f'{SITE_URL}/',
+            'description': home_desc,
+            'publisher': {'@id': ORG['@id']},
+            'inLanguage': 'en',
+        },
+    ])
+    page('index.html', 'SE4ML: Software Engineering for Machine Learning', home_desc, body, cls='home', head=home_ld)
 
 
 # ---------- practices ----------
@@ -544,7 +672,22 @@ def practices_index():
   <div class="pc-row2">{note}<div class="pc-state"><span id="count" aria-live="polite"></span> <span id="chip"></span><button type="button" id="reset" hidden>Clear</button></div></div>
 </div>
 <div class="pc wrap" id="cat" data-lens="d">{groups}<p class="none" hidden>No practice matches.</p></div>'''
-    page('practices.html', 'Engineering best practices for Machine Learning · SE4ML', f'{len(practices)} engineering best practices for machine learning, in six categories, with their difficulty, adoption, effects and EU requirements.', body, 'practices.html', 'catalogue-page')
+    pr_title = f'Machine Learning Best Practices: {len(practices)} Engineering Guidelines · SE4ML'
+    pr_desc = f'{len(practices)} machine learning best practices across six categories (Data, Training, Coding, Deployment, Team, Governance), with adoption data, effects, and EU guidelines.'
+    pr_ld = graph_head([
+        ORG,
+        {
+            '@type': 'CollectionPage',
+            'name': pr_title,
+            'description': pr_desc,
+            'url': f'{SITE_URL}/practices.html',
+            'isPartOf': {'@id': f'{SITE_URL}/#website'},
+            'publisher': {'@id': ORG['@id']},
+            'inLanguage': 'en',
+        },
+        breadcrumbs([('Engineering practices', f'{SITE_URL}/practices.html')]),
+    ])
+    page('practices.html', pr_title, pr_desc, body, 'practices.html', 'catalogue-page', head=pr_ld)
 
 
 def practice_pages():
@@ -588,7 +731,27 @@ def practice_pages():
 </article>
 </div>
 {crail(toc)}'''
-        page(f'practice/{p["slug"]}.html', f'{p["title"]} · SE4ML', p['intent'], body, 'practices.html', 'entry-pg')
+        p_url = f'{SITE_URL}/practice/{p["slug"]}.html'
+        p_desc = meta_desc(p['intent'], p['sections'].get('Motivation') or p['sections'].get('Description', ''))
+        p_ld = graph_head([
+            {
+                '@type': 'TechArticle',
+                'headline': p['title'],
+                'description': p_desc,
+                'url': p_url,
+                'mainEntityOfPage': p_url,
+                'author': parse_authors(p.get('meta', '')),
+                'publisher': ORG,
+                'articleSection': p['cat'],
+                'inLanguage': 'en',
+            },
+            breadcrumbs([
+                ('Engineering practices', f'{SITE_URL}/practices.html'),
+                (p['cat'], f'{SITE_URL}/practices.html#{p["cat"].lower()}'),
+                (p['title'], p_url),
+            ]),
+        ])
+        page(f'practice/{p["slug"]}.html', page_title(p['title']), p_desc, body, 'practices.html', 'entry-pg', head=p_ld)
 
 
 # ---------- patterns ----------
@@ -611,7 +774,22 @@ def patterns_index():
   <div class="read intro-text">{intro}</div>
   <div><h2 class="seq-h">Pattern Catalog</h2><ol class="seq">{rows}</ol></div>
 </div>'''
-    page('patterns.html', 'Agentic Coding: A Pattern Language · SE4ML', 'Nine patterns for supervised human-AI software development, from discovery to cleanup.', body, 'patterns.html', 'patterns-page')
+    pt_title = 'Agentic Coding: A Pattern Language · SE4ML'
+    pt_desc = 'Nine patterns for supervised human-AI software development, from discovery to cleanup.'
+    pt_ld = graph_head([
+        ORG,
+        {
+            '@type': 'CollectionPage',
+            'name': pt_title,
+            'description': pt_desc,
+            'url': f'{SITE_URL}/patterns.html',
+            'isPartOf': {'@id': f'{SITE_URL}/#website'},
+            'publisher': {'@id': ORG['@id']},
+            'inLanguage': 'en',
+        },
+        breadcrumbs([('Agentic coding', f'{SITE_URL}/patterns.html')]),
+    ])
+    page('patterns.html', pt_title, pt_desc, body, 'patterns.html', 'patterns-page', head=pt_ld)
 
 
 def pattern_pages():
@@ -644,7 +822,31 @@ def pattern_pages():
 </article>
 </div>
 {crail(toc)}'''
-        page(f'pattern/{p["slug"]}.html', f'{p["title"]} · SE4ML', p['intent'], body, 'patterns.html', 'entry-pg')
+        pt_url = f'{SITE_URL}/pattern/{p["slug"]}.html'
+        pt_desc = meta_desc(p['intent'], s.get('Problem', ''))
+        pt_meta = p.get('meta', '')
+        pt_date = iso_date(pt_meta.split('•', 1)[0]) if '•' in pt_meta else iso_date(pt_meta)
+        pt_article = {
+            '@type': 'TechArticle',
+            'headline': p['title'],
+            'description': pt_desc,
+            'url': pt_url,
+            'mainEntityOfPage': pt_url,
+            'author': parse_authors(pt_meta),
+            'publisher': ORG,
+            'articleSection': 'Agentic coding',
+            'inLanguage': 'en',
+        }
+        if pt_date:
+            pt_article['datePublished'] = pt_date
+        pt_ld = graph_head([
+            pt_article,
+            breadcrumbs([
+                ('Agentic coding', f'{SITE_URL}/patterns.html'),
+                (p['title'], pt_url),
+            ]),
+        ])
+        page(f'pattern/{p["slug"]}.html', page_title(p['title']), pt_desc, body, 'patterns.html', 'entry-pg', head=pt_ld)
 
 
 # ---------- blog: research index ----------
@@ -666,11 +868,11 @@ def writing_index():
 
     def row(p):
         return (f'<li class="tl-a" data-area="{e(p["area"])}"><a href="writing/{p["slug"]}.html">{thumb(p)}'
-                f'<span class="tx"><span class="k"><time>{e(p["date"])}</time> · {e(p["area"])}</span><span class="t">{e(p["title"])}</span><span class="s">{e(p["summary"])}</span></span></a></li>')
+                f'<span class="tx"><span class="k">{time_tag(p["date"])} · {e(p["area"])}</span><span class="t">{e(p["title"])}</span><span class="s">{e(p["summary"])}</span></span></a></li>')
 
     def series_row(sr):
         ps = sr['posts']
-        parts = ''.join(f'<li><a href="writing/{p["slug"]}.html">{thumb(p)}<span class="pn-n">{k + 1}</span><span class="tx"><span class="t">{e(p["title"])}</span><span class="k"><time>{e(p["date"])}</time></span></span></a></li>' for k, p in enumerate(ps))
+        parts = ''.join(f'<li><a href="writing/{p["slug"]}.html">{thumb(p)}<span class="pn-n">{k + 1}</span><span class="tx"><span class="t">{e(p["title"])}</span><span class="k">{time_tag(p["date"])}</span></span></a></li>' for k, p in enumerate(ps))
         y0, y1 = ps[0]['date'][-4:], ps[-1]['date'][-4:]
         span = f'{ps[0]["date"].split()[0]} to {ps[-1]["date"].split()[0]} {y1}' if y0 == y1 else f'{ps[0]["date"]} to {ps[-1]["date"]}'
         return (f'<li class="tl-s" data-area="{e("|".join(sorted({p["area"] for p in ps})))}"><section aria-labelledby="s-{sr["id"]}">'
@@ -688,7 +890,22 @@ def writing_index():
   <div class="chips" role="group" aria-label="Area"><button type="button" data-area="" aria-pressed="true">All <span>{len(posts)}</span></button>{chips}</div>
 </div>
 <div class="wrap tl-wrap" id="ri"><ol class="tl">{items}</ol></div>'''
-    page('writing.html', 'Articles and updates · SE4ML', 'Articles, literature studies and survey reports on engineering ML systems.', body, 'writing.html', 'writing-page')
+    w_title = 'Articles on Software Engineering for ML · SE4ML'
+    w_desc = 'Research articles, literature studies, and survey reports on software engineering for machine learning and agentic coding from LIACS, Leiden.'
+    w_ld = graph_head([
+        ORG,
+        {
+            '@type': 'CollectionPage',
+            'name': w_title,
+            'description': w_desc,
+            'url': f'{SITE_URL}/writing.html',
+            'isPartOf': {'@id': f'{SITE_URL}/#website'},
+            'publisher': {'@id': ORG['@id']},
+            'inLanguage': 'en',
+        },
+        breadcrumbs([('Articles', f'{SITE_URL}/writing.html')]),
+    ])
+    page('writing.html', w_title, w_desc, body, 'writing.html', 'writing-page', head=w_ld)
 
 
 def series_strip(p):
@@ -738,7 +955,7 @@ def article_pages():
     <div class="blk head-blk">
       <header class="a-h">
         <h1>{e(p["title"])}</h1>
-        <p class="facts">{e(p["meta"])} · {p["minutes"]} min read</p>
+        <p class="facts">{meta_with_time(p["meta"])} · {p["minutes"]} min read</p>
         {series_strip(p)}
       </header>
     </div>
@@ -747,7 +964,31 @@ def article_pages():
   </article>
 </div>
 {crail(toc)}'''
-        page(f'writing/{p["slug"]}.html', f'{p["title"]} · SE4ML', p['summary'], body, 'writing.html', 'reader-pg')
+        a_url = f'{SITE_URL}/writing/{p["slug"]}.html'
+        a_title = 'Announcing the 2020 SE4ML Survey Report · SE4ML' if p['slug'] == '2020-report2020' else page_title(p['title'])
+        a_desc = meta_desc(p['summary'])
+        a_date = iso_date(p['date'])
+        a_schema = {
+            '@type': 'Article',
+            'headline': p['title'],
+            'description': a_desc,
+            'url': a_url,
+            'mainEntityOfPage': a_url,
+            'author': parse_authors(p['authors']) if p.get('authors') else ORG,
+            'publisher': ORG,
+            'articleSection': p['area'],
+            'inLanguage': 'en',
+        }
+        if a_date:
+            a_schema['datePublished'] = a_date
+        a_ld = graph_head([
+            a_schema,
+            breadcrumbs([
+                ('Articles', f'{SITE_URL}/writing.html'),
+                (p['title'], a_url),
+            ]),
+        ])
+        page(f'writing/{p["slug"]}.html', a_title, a_desc, body, 'writing.html', 'reader-pg', head=a_ld)
 
 
 # ---------- effects, EU guidelines, ranking, reports, survey (the smaller pages of the live site) ----------
@@ -830,7 +1071,24 @@ def effects_page():
   <div class="sub read">{intro_of(d["body"])}</div>
 </section>
 <div class="wrap">{matrix("effects", "effects")}<div class="groups">{group_lists("effects")}</div></div>'''
-    page('effects.html', 'Effects of the practices · SE4ML', 'Which sets of practices predict agility, software quality, team effectiveness and traceability.', body, 'practices.html')
+    eff_title = 'Effects of ML Engineering Practices · SE4ML'
+    eff_desc = meta_desc('Which sets of machine learning engineering practices predict agility, software quality, team effectiveness, and traceability in empirical studies.')
+    eff_ld = graph_head([
+        ORG,
+        {
+            '@type': 'CollectionPage',
+            'name': eff_title,
+            'description': eff_desc,
+            'url': f'{SITE_URL}/effects.html',
+            'publisher': {'@id': ORG['@id']},
+            'inLanguage': 'en',
+        },
+        breadcrumbs([
+            ('Engineering practices', f'{SITE_URL}/practices.html'),
+            ('Effects', f'{SITE_URL}/effects.html'),
+        ]),
+    ])
+    page('effects.html', eff_title, eff_desc, body, 'practices.html', head=eff_ld)
 
 
 def eu_page():
@@ -851,7 +1109,24 @@ def eu_page():
 <div class="wrap">{matrix("eu", "requirements")}
 <p class="fig-note">The page lists practices for {n} of the 7 requirements in the picture.</p>
 <div class="groups">{group_lists("eu")}</div></div>'''
-    page('eu.html', 'EU Guidelines for Trustworthy AI · SE4ML', 'Practices for trustworthy ML that address the EU requirements for trustworthy AI.', body, 'practices.html')
+    eu_title = 'EU Guidelines for Trustworthy AI in ML · SE4ML'
+    eu_desc = meta_desc('Machine learning engineering practices mapped to the EU High-Level Expert Group requirements for trustworthy AI.')
+    eu_ld = graph_head([
+        ORG,
+        {
+            '@type': 'CollectionPage',
+            'name': eu_title,
+            'description': eu_desc,
+            'url': f'{SITE_URL}/eu.html',
+            'publisher': {'@id': ORG['@id']},
+            'inLanguage': 'en',
+        },
+        breadcrumbs([
+            ('Engineering practices', f'{SITE_URL}/practices.html'),
+            ('EU guidelines', f'{SITE_URL}/eu.html'),
+        ]),
+    ])
+    page('eu.html', eu_title, eu_desc, body, 'practices.html', head=eu_ld)
 
 
 def ranking_page():
@@ -873,7 +1148,24 @@ def ranking_page():
 <div class="wrap eu-top"><div class="read">{b}</div>{fig}</div>
 <div class="wrap"><p class="fig-note">The practice pages, grouped by the difficulty each one shows. {len(rest)} practices carry no difficulty yet. <a href="adoption.html">See the adoption behind the ranking in the adoption atlas</a>.</p>
 <div class="groups three">{cols}</div></div>'''
-    page('ranking.html', 'Ranking the practices by adoption · SE4ML', 'How the practices were ranked by adoption into basic, medium and advanced.', body, 'practices.html')
+    rk_title = 'Ranking ML Engineering Practices by Adoption · SE4ML'
+    rk_desc = meta_desc('How 57 machine learning engineering practices are ranked by empirical adoption into basic, medium, and advanced difficulty levels.')
+    rk_ld = graph_head([
+        ORG,
+        {
+            '@type': 'WebPage',
+            'name': rk_title,
+            'description': rk_desc,
+            'url': f'{SITE_URL}/ranking.html',
+            'publisher': {'@id': ORG['@id']},
+            'inLanguage': 'en',
+        },
+        breadcrumbs([
+            ('Engineering practices', f'{SITE_URL}/practices.html'),
+            ('Ranking', f'{SITE_URL}/ranking.html'),
+        ]),
+    ])
+    page('ranking.html', rk_title, rk_desc, body, 'practices.html', head=rk_ld)
 
 
 def report_page(key):
@@ -892,7 +1184,27 @@ def report_page(key):
   <p class="actions">{actions}</p>
 </article>
 </div>'''
-    page(f'{key}.html', f'{d["title"]} · SE4ML', re.sub('<[^>]+>', '', b)[:150].strip(), body, 'publications.html')
+    r_url = f'{SITE_URL}/{key}.html'
+    r_title = f'{d["title"]} · SE4ML'
+    r_desc = meta_desc(b)
+    r_ld = graph_head([
+        {
+            '@type': 'Report',
+            'name': d['title'],
+            'headline': d['title'],
+            'description': r_desc,
+            'url': r_url,
+            'datePublished': '2020',
+            'author': ORG,
+            'publisher': ORG,
+            'inLanguage': 'en',
+        },
+        breadcrumbs([
+            ('Publications', f'{SITE_URL}/publications.html'),
+            (d['title'], r_url),
+        ]),
+    ])
+    page(f'{key}.html', r_title, r_desc, body, 'publications.html', head=r_ld)
 
 
 def survey_page():
@@ -916,7 +1228,24 @@ def survey_page():
   <div class="read">{b}</div>
 </article>
 </div>'''
-    page('survey.html', 'Survey · SE4ML', 'Take the survey on engineering best practices for machine learning.', body, 'publications.html')
+    sv_title = '2020 ML Engineering Practices Survey (Closed) · SE4ML'
+    sv_desc = 'Archive of the closed SE4ML global survey on engineering best practices for machine learning, with links to the 2020 report, adoption atlas, and effects.'
+    sv_ld = graph_head([
+        ORG,
+        {
+            '@type': 'WebPage',
+            'name': sv_title,
+            'description': sv_desc,
+            'url': f'{SITE_URL}/survey.html',
+            'publisher': {'@id': ORG['@id']},
+            'inLanguage': 'en',
+        },
+        breadcrumbs([
+            ('Publications', f'{SITE_URL}/publications.html'),
+            ('Survey', f'{SITE_URL}/survey.html'),
+        ]),
+    ])
+    page('survey.html', sv_title, sv_desc, body, 'publications.html', head=sv_ld)
 
 
 # ---------- adoption atlas (lab element X01, now a page) ----------
@@ -932,9 +1261,26 @@ def adoption_page():
   <p class="sub see">The difficulty of each practice is ranked by its adoption: see <a href="ranking.html">Ranking the practices by adoption</a>.</p>
 </section>
 <div class="wrap atlas-page">{fig}</div>'''
-    head = '<link rel="stylesheet" href="assets/atlas.css">'
+    ad_title = 'ML Engineering Practices Adoption Atlas · SE4ML'
+    ad_desc = 'Adoption of the ML engineering practices, compared across team size, experience, data type and organisation type.'
+    ad_ld = graph_head([
+        ORG,
+        {
+            '@type': 'WebPage',
+            'name': ad_title,
+            'description': ad_desc,
+            'url': f'{SITE_URL}/adoption.html',
+            'publisher': {'@id': ORG['@id']},
+            'inLanguage': 'en',
+        },
+        breadcrumbs([
+            ('Engineering practices', f'{SITE_URL}/practices.html'),
+            ('Adoption atlas', f'{SITE_URL}/adoption.html'),
+        ]),
+    ])
+    head = '<link rel="stylesheet" href="assets/atlas.css">\n' + ad_ld
     tail = f'<script>window.SEML_ADOPTION = {json.dumps(data, ensure_ascii=False)};</script>\n<script src="assets/atlas.js" defer></script>\n'
-    page('adoption.html', 'Adoption atlas · SE4ML', 'Adoption of the ML engineering practices, compared across team size, experience, data type and organisation type.', body, 'practices.html', 'atlas-pg', head, tail)
+    page('adoption.html', ad_title, ad_desc, body, 'practices.html', 'atlas-pg', head, tail)
 
 
 # The objective of each course, written from the course's own description and the order of its parts (owner review: TO VERIFY wording).
@@ -980,20 +1326,62 @@ def courses_page():
   <h1>Courses</h1>
 </section>
 <div class="wrap">{blocks}</div>'''
-    page('courses.html', 'Courses · SE4ML', 'Courses on ML engineering, from the hardware to evaluation.', body, 'courses.html')
+    c_title = 'Machine Learning Engineering Courses · SE4ML'
+    c_desc = 'Open courses on frontier machine learning systems engineering from LIACS, Leiden—covering hardware, data, architectures, parallelism, serving, and evaluation.'
+    c_ld = graph_head([
+        ORG,
+        {
+            '@type': 'CollectionPage',
+            'name': c_title,
+            'description': c_desc,
+            'url': f'{SITE_URL}/courses.html',
+            'publisher': {'@id': ORG['@id']},
+            'inLanguage': 'en',
+        },
+        breadcrumbs([('Courses', f'{SITE_URL}/courses.html')]),
+    ])
+    page('courses.html', c_title, c_desc, body, 'courses.html', head=c_ld)
 
 
 # ---------- publications, team, 404 ----------
 def others():
     pubs = ''.join(f'<li><a href="{e(u)}" rel="noopener">{e(t)}</a></li>' for u, t in links(S['publications_raw']))
-    page('publications.html', 'Publications · SE4ML', 'Publications of the SE4ML project.', f'''
+    pub_title = 'Publications on Software Engineering for ML · SE4ML'
+    pub_desc = 'Peer-reviewed research papers, survey reports, and literature studies from the SE4ML project at LIACS, Leiden University.'
+    pub_ld = graph_head([
+        ORG,
+        {
+            '@type': 'CollectionPage',
+            'name': pub_title,
+            'description': pub_desc,
+            'url': f'{SITE_URL}/publications.html',
+            'publisher': {'@id': ORG['@id']},
+            'inLanguage': 'en',
+        },
+        breadcrumbs([('Publications', f'{SITE_URL}/publications.html')]),
+    ])
+    page('publications.html', pub_title, pub_desc, f'''
 <section class="page-h wrap"><h1>Publications</h1></section>
-<div class="wrap list-page"><ol class="publist one">{pubs}</ol></div>''', 'publications.html')
+<div class="wrap list-page"><ol class="publist one">{pubs}</ol></div>''', 'publications.html', head=pub_ld)
     homepage = {'Alex Serban': 'https://xserban.github.io/'}  # owner, 2026-12-21: his own site replaces the old cs.ru.nl page
     people = ''.join(f'<li><a href="{e(homepage.get(t, u))}" rel="noopener">{e(t)}</a></li>' for u, t in links(S['team_raw']))
-    page('team.html', 'Team · SE4ML', 'The people behind SE4ML.', f'''
+    tm_title = 'SE4ML Team · LIACS, Leiden University'
+    tm_desc = 'Researchers behind the Software Engineering for Machine Learning (SE4ML) project at LIACS, Leiden University.'
+    tm_ld = graph_head([
+        ORG,
+        {
+            '@type': 'AboutPage',
+            'name': tm_title,
+            'description': tm_desc,
+            'url': f'{SITE_URL}/team.html',
+            'publisher': {'@id': ORG['@id']},
+            'inLanguage': 'en',
+        },
+        breadcrumbs([('Team', f'{SITE_URL}/team.html')]),
+    ])
+    page('team.html', tm_title, tm_desc, f'''
 <section class="page-h wrap"><h1>Team</h1></section>
-<div class="wrap list-page"><ul class="plain">{people}</ul></div>''', 'team.html')
+<div class="wrap list-page"><ul class="plain">{people}</ul></div>''', 'team.html', head=tm_ld)
     page('404.html', 'Page not found · SE4ML', 'This page does not exist.', f'''
 <div class="reader-grid wrap"><article class="entry-page nf">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="practices.html">Engineering practices</a> / Unknown</nav>
@@ -1021,6 +1409,7 @@ def site_files():
     for k in ('effects', 'eu', 'ranking', 'survey', 'report2020', 'automl-report2020', 'publications'):
         old[k] = f'{k}.html'
     n = 0
+    robots_meta = '' if PUBLISH else '<meta name="robots" content="noindex">'
     for a, b in old.items():
         # /effects is served from effects.html; this also catches /effects/ with the slash
         if a.endswith('.html'):  # an old file address, e.g. members.html
@@ -1028,9 +1417,55 @@ def site_files():
         else:
             (ROOT / a).mkdir(parents=True, exist_ok=True)
             out, r = ROOT / a / 'index.html', '../' * (a.count('/') + 1)
-        out.write_text(f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Moved</title><meta name="robots" content="noindex"><link rel="canonical" href="{SITE_URL}/{b}"><meta http-equiv="refresh" content="0; url={r}{b}"></head><body><p>This page moved to <a href="{r}{b}">{b}</a>.</p></body></html>')
+        out.write_text(f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Moved</title>{robots_meta}<link rel="canonical" href="{SITE_URL}/{b}"><meta http-equiv="refresh" content="0; url={r}{b}"></head><body><p>This page moved to <a href="{r}{b}">{b}</a>.</p></body></html>')
         n += 1
+    write_llms_txt()
     print('redirects', n)
+
+
+def write_llms_txt():
+    lines = [
+        '# SE4ML — Software Engineering for Machine Learning',
+        '',
+        '> Open catalogue of 57 engineering best practices for machine learning, a 9-pattern language for supervised agentic coding, research articles, survey reports, and courses from LIACS, Leiden University.',
+        '',
+        '## Key Pages',
+        f'- [Home]({SITE_URL}/): Overview of the SE4ML project at LIACS, Leiden University.',
+        f'- [Engineering Best Practices]({SITE_URL}/practices.html): Catalogue of {len(practices)} ML engineering practices across six categories.',
+        f'- [Agentic Coding Patterns]({SITE_URL}/patterns.html): Pattern language of {len(patterns)} patterns for human-AI software development.',
+        f'- [Articles]({SITE_URL}/writing.html): Research articles, literature studies, and survey reports.',
+        f'- [Courses]({SITE_URL}/courses.html): Open courses on frontier ML systems engineering.',
+        f'- [Publications]({SITE_URL}/publications.html): Research papers and reports.',
+        f'- [Team]({SITE_URL}/team.html): Researchers behind SE4ML.',
+        '',
+        f'## Engineering Best Practices ({len(practices)})',
+    ]
+    for c, items in by_cat.items():
+        lines.append(f'### {c}')
+        for p in items:
+            lines.append(f'- [{p["title"]}]({SITE_URL}/practice/{p["slug"]}.html): {_clean_text(p["intent"])}')
+        lines.append('')
+    lines.append(f'## Agentic Coding Patterns ({len(patterns)})')
+    for p in patterns:
+        lines.append(f'- [{p["title"]}]({SITE_URL}/pattern/{p["slug"]}.html): {_clean_text(p["intent"])}')
+    lines.append('')
+    lines.append(f'## Research Articles ({len(posts)})')
+    for p in posts:
+        iso = iso_date(p['date']) or p['date']
+        lines.append(f'- [{p["title"]}]({SITE_URL}/writing/{p["slug"]}.html) ({iso}): {_clean_text(p["summary"])}')
+    lines.extend([
+        '',
+        '## Reports and Data',
+        f'- [Adoption Atlas]({SITE_URL}/adoption.html): Empirical adoption rates across team size, experience, data type, and organisation type.',
+        f'- [Ranking]({SITE_URL}/ranking.html): Practices grouped by adoption difficulty (basic, medium, advanced).',
+        f'- [Effects]({SITE_URL}/effects.html): Empirical effects predicted by sets of practices.',
+        f'- [EU Guidelines for Trustworthy AI]({SITE_URL}/eu.html): Practices mapped to EU trustworthy AI requirements.',
+        f'- [2020 State of Engineering Practices Report]({SITE_URL}/report2020.html): Global ML engineering survey report.',
+        f'- [2020 State of AutoML Adoption Report]({SITE_URL}/automl-report2020.html): Global AutoML adoption survey report.',
+        f'- [2020 Survey (Closed)]({SITE_URL}/survey.html): Archive of the closed survey.',
+        '',
+    ])
+    (ROOT / 'llms.txt').write_text('\n'.join(lines))
 
 
 home(); practices_index(); practice_pages(); patterns_index(); pattern_pages(); writing_index(); article_pages(); adoption_page(); courses_page(); effects_page(); eu_page(); ranking_page(); report_page('report2020'); report_page('automl-report2020'); survey_page(); others(); site_files()
