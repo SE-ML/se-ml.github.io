@@ -525,7 +525,6 @@ h1 { margin: 0; font-weight: 700; letter-spacing: -.045em; line-height: 1.04; }
 .course-h h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 500; letter-spacing: -.03em; line-height: 1.1; margin: 8px 0 0; }
 .course-h .lede { font-size: 1.05rem; max-width: 64ch; }
 .course-h .more { display: inline-block; margin-top: 16px; color: var(--accent); }
-.in-order { font: 500 1.4rem/1.2 var(--sans); letter-spacing: -.03em; margin: 48px 0 0; }
 .course-parts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 48px; margin-top: 36px; }
 .cpart h3 { font: 500 1rem/1.3 var(--sans); margin: 0 0 6px; padding-bottom: 8px; border-bottom: 1px solid var(--ink); }
 .cpart ol { list-style: none; margin: 0; padding: 0; }
