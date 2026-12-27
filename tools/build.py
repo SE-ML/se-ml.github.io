@@ -1319,10 +1319,12 @@ def courses_page():
     for c in COURSES:
         n = sum(len(p['lectures']) for p in c['parts'])
         parts = ''.join(f'''<section class="cpart" aria-labelledby="cp-{k}"><h3 id="cp-{k}">{e(pt["name"])}</h3><ol>{''.join(f'<li><a href="{e(l["url"])}" rel="noopener"><span class="n">{e(l["n"])}</span><span class="t">{e(l["title"])}</span></a></li>' for l in pt["lectures"])}</ol></section>''' for k, pt in enumerate(c['parts']))
+        pf = ROOT / 'content' / f'paths-{c["slug"]}.html'  # diagram and reading lists, written by mainpage.py of the course (not part of this repository)
+        paths = pf.read_text() + '<h3 class="in-order">All lectures in order</h3>' if pf.exists() else ''
         blocks += f'''<section class="course" aria-labelledby="c-{c["slug"]}">
   <div class="course-h"><p class="meta">Course · {len(c["parts"])} parts · {n} lectures</p><h2 id="c-{c["slug"]}">{e(c["title"])}</h2>{"".join(f'<p class="lede">{e(t)}</p>' for t in COURSE_AIM.get(c["slug"], [c["lede"]]))}
   <a class="more" href="{e(c["url"])}" rel="noopener">Start the course <span aria-hidden="true">→</span></a></div>
-  <div class="course-parts">{parts}</div>
+  {paths}<div class="course-parts">{parts}</div>
 </section>'''
     body = f'''
 <section class="page-h wrap courses-h">
